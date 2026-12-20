@@ -57,6 +57,11 @@
       </dependency>
       <dependency>
         <groupId>org.bremersee</groupId>
+        <artifactId>acl-spring-boot-autoconfigure</artifactId>
+        <version>${jbox.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.bremersee</groupId>
         <artifactId>acl-spring-data-mongodb</artifactId>
         <version>${jbox.version}</version>
       </dependency>

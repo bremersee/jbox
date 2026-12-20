@@ -24,6 +24,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 import org.bremersee.acl.Acl;
+import org.bremersee.acl.PermissionConstants;
 import org.bremersee.acl.model.AccessControlEntry;
 import org.bremersee.acl.model.AccessControlList;
 
@@ -52,6 +53,13 @@ public abstract class AbstractAclMapper<T extends Acl> implements AclMapper<T> {
 
   /**
    * Instantiates a new abstract acl mapper.
+   */
+  protected AbstractAclMapper() {
+    this(PermissionConstants.getAll().toArray(new String[0]), false, null);
+  }
+
+  /**
+   * Instantiates a new abstract acl mapper.
    *
    * @param defaultPermissions the default permissions
    * @param hideAdminRoles the hide admin roles
@@ -71,9 +79,8 @@ public abstract class AbstractAclMapper<T extends Acl> implements AclMapper<T> {
   @Override
   public AccessControlList map(T acl) {
 
-    Acl source = isNull(acl) ? Acl.builder().build() : acl;
-    source = Acl.builder()
-        .from(source)
+    Acl source = Acl.builder()
+        .from(isNull(acl) ? Acl.builder().build() : acl)
         .addPermissions(defaultPermissions)
         .removeRoles(hideAdminRoles ? adminRoles : List.of())
         .build();
@@ -82,7 +89,7 @@ public abstract class AbstractAclMapper<T extends Acl> implements AclMapper<T> {
         .entries(source.getPermissionMap().entrySet().stream()
             .map(entry -> AccessControlEntry.builder()
                 .permission(entry.getKey())
-                .isGuest(entry.getValue().isGuest())
+                .guest(entry.getValue().isGuest())
                 .groups(entry.getValue().getGroups())
                 .users(entry.getValue().getUsers())
                 .roles(entry.getValue().getRoles())

@@ -16,20 +16,34 @@
 
 package org.bremersee.acl.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Collection;
 import java.util.List;
 import org.immutables.value.Value;
+import org.immutables.value.Value.Style.ImplementationVisibility;
 import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * Specifies permissions and who is granted.
  *
  * @author Christian Bremer
  */
+@Schema(name = "AccessControlList", description = "Specifies permissions and who is granted.")
+@Value.Style(
+    visibility = ImplementationVisibility.PUBLIC,
+    overshadowImplementation = true,
+    depluralize = true,
+    jdk9Collections = true,
+    get = {"get*", "is*"},
+    withUnaryOperator = "with*")
 @Value.Immutable
-@Schema(description = "Specifies permissions and who is granted.")
-@JsonDeserialize(builder = ImmutableAccessControlList.Builder.class)
+@JsonTypeName("AccessControlList")
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonSerialize(as = ImmutableAccessControlList.class)
+@JsonDeserialize(as = ImmutableAccessControlList.class)
 public interface AccessControlList {
 
   /**

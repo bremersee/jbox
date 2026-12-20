@@ -56,7 +56,7 @@ class AccessControlListModificationsTest {
         .modifications(List.of(
             AccessControlEntryModifications.builder()
                 .permission("write")
-                .isGuest(true)
+                .guest(true)
                 .addUsers(Set.of("a"))
                 .removeUsers(Set.of("1"))
                 .addRoles(Set.of("a"))
@@ -66,7 +66,7 @@ class AccessControlListModificationsTest {
                 .build(),
             AccessControlEntryModifications.builder()
                 .permission("write")
-                .isGuest(true)
+                .guest(true)
                 .addUsers(Set.of("b"))
                 .removeUsers(Set.of("2"))
                 .addRoles(Set.of("b"))

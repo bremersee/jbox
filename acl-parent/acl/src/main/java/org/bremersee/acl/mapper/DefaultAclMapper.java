@@ -34,6 +34,14 @@ import org.bremersee.acl.model.AccessControlList;
 public class DefaultAclMapper extends AbstractAclMapper<Acl> {
 
   /**
+   * Instantiates a new default acl mapper with no default permissions and no hiding of admin
+   * roles.
+   */
+  public DefaultAclMapper() {
+    super();
+  }
+
+  /**
    * Instantiates a new default acl mapper.
    *
    * @param defaultPermissions the default permissions
@@ -50,7 +58,10 @@ public class DefaultAclMapper extends AbstractAclMapper<Acl> {
   @Override
   public Acl map(AccessControlList accessControlList) {
     if (isNull(accessControlList)) {
-      return Acl.builder().build();
+      return Acl.builder()
+          .addPermissions(defaultPermissions)
+          .addRoles(hideAdminRoles ? adminRoles : List.of())
+          .build();
     }
     return Acl.builder()
         .owner(accessControlList.getOwner())

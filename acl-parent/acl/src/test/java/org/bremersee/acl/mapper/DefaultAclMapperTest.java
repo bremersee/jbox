@@ -68,11 +68,11 @@ class DefaultAclMapperTest {
         .entries(List.of(
             AccessControlEntry.builder()
                 .permission("read")
-                .isGuest(true)
+                .guest(true)
                 .build(),
             AccessControlEntry.builder()
                 .permission("write")
-                .isGuest(false)
+                .guest(false)
                 .users(List.of("u1", "u2"))
                 .roles(List.of("r1", "r2"))
                 .groups(List.of("g1", "g2"))
@@ -114,11 +114,11 @@ class DefaultAclMapperTest {
         .entries(List.of(
             AccessControlEntry.builder()
                 .permission("read")
-                .isGuest(true)
+                .guest(true)
                 .build(),
             AccessControlEntry.builder()
                 .permission("write")
-                .isGuest(false)
+                .guest(false)
                 .users(List.of("u1", "u2"))
                 .roles(List.of("r1", "r2"))
                 .groups(List.of("g1", "g2"))
@@ -147,11 +147,11 @@ class DefaultAclMapperTest {
         .entries(List.of(
             AccessControlEntry.builder()
                 .permission("read")
-                .isGuest(true)
+                .guest(true)
                 .build(),
             AccessControlEntry.builder()
                 .permission("write")
-                .isGuest(false)
+                .guest(false)
                 .users(List.of("u1", "u2"))
                 .roles(List.of("r1", "r2"))
                 .groups(List.of("g1", "g2"))
@@ -199,15 +199,15 @@ class DefaultAclMapperTest {
         .entries(List.of(
             AccessControlEntry.builder()
                 .permission("delete")
-                .isGuest(false)
+                .guest(false)
                 .build(),
             AccessControlEntry.builder()
                 .permission("read")
-                .isGuest(true)
+                .guest(true)
                 .build(),
             AccessControlEntry.builder()
                 .permission("write")
-                .isGuest(false)
+                .guest(false)
                 .users(List.of("u1", "u2"))
                 .roles(List.of("r1", "r2"))
                 .groups(List.of("g1", "g2"))

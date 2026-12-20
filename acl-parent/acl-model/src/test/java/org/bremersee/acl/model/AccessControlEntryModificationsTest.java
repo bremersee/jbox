@@ -68,12 +68,12 @@ class AccessControlEntryModificationsTest {
     AccessControlEntryModifications actual = AccessControlEntryModifications
         .from(AccessControlEntry.builder()
             .permission("read")
-            .isGuest(true)
+            .guest(true)
             .build())
         .build();
     AccessControlEntryModifications expected = AccessControlEntryModifications.builder()
         .permission("read")
-        .isGuest(true)
+        .guest(true)
         .build();
     assertThat(actual)
         .isEqualTo(expected);

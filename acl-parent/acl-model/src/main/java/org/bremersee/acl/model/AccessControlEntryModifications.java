@@ -19,21 +19,37 @@ package org.bremersee.acl.model;
 import static org.bremersee.acl.model.AccessControlEntry.GUEST;
 import static org.bremersee.acl.model.AccessControlEntry.PERMISSION;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 import java.util.Set;
 import org.immutables.value.Value;
+import org.immutables.value.Value.Style.ImplementationVisibility;
 import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * Specifies modifications of an access control entry.
  *
  * @author Christian Bremer
  */
+@Schema(
+    name = "AccessControlEntryModifications",
+    description = "Specifies modifications of an access control entry.")
+@Value.Style(
+    visibility = ImplementationVisibility.PUBLIC,
+    overshadowImplementation = true,
+    depluralize = true,
+    jdk9Collections = true,
+    get = {"get*", "is*"},
+    withUnaryOperator = "with*")
 @Value.Immutable
-@Schema(description = "Specifies modifications of an access control entry.")
-@JsonDeserialize(builder = ImmutableAccessControlEntryModifications.Builder.class)
+@JsonTypeName("AccessControlEntryModifications")
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonSerialize(as = ImmutableAccessControlEntryModifications.class)
+@JsonDeserialize(as = ImmutableAccessControlEntryModifications.class)
 public interface AccessControlEntryModifications extends
     Comparable<AccessControlEntryModifications> {
 
@@ -55,7 +71,7 @@ public interface AccessControlEntryModifications extends
   static ImmutableAccessControlEntryModifications.Builder from(AccessControlEntry ace) {
     return builder()
         .permission(ace.getPermission())
-        .isGuest(ace.isGuest());
+        .guest(ace.isGuest());
   }
 
   /**

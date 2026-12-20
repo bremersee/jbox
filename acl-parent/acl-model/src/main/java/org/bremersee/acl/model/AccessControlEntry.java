@@ -16,22 +16,36 @@
 
 package org.bremersee.acl.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 import java.util.Collection;
 import java.util.List;
 import org.immutables.value.Value;
+import org.immutables.value.Value.Style.ImplementationVisibility;
 import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * Specifies a permission and who is granted.
  *
  * @author Christian Bremer
  */
+@Schema(name = "AccessControlEntry", description = "Specifies a permission and who is granted.")
+@Value.Style(
+    visibility = ImplementationVisibility.PUBLIC,
+    overshadowImplementation = true,
+    depluralize = true,
+    jdk9Collections = true,
+    get = {"get*", "is*"},
+    withUnaryOperator = "with*")
 @Value.Immutable
-@Schema(description = "Specifies a permission and who is granted.")
-@JsonDeserialize(builder = ImmutableAccessControlEntry.Builder.class)
+@JsonTypeName("AccessControlEntry")
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonSerialize(as = ImmutableAccessControlEntry.class)
+@JsonDeserialize(as = ImmutableAccessControlEntry.class)
 public interface AccessControlEntry extends Comparable<AccessControlEntry> {
 
   /**

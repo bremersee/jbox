@@ -17,22 +17,38 @@
 package org.bremersee.acl.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.immutables.value.Value;
+import org.immutables.value.Value.Style.ImplementationVisibility;
 import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * Specifies modifications of an access control list.
  *
  * @author Christian Bremer
  */
+@Schema(
+    name = "AccessControlListModifications",
+    description = "Specifies modifications of an access control list.")
+@Value.Style(
+    visibility = ImplementationVisibility.PUBLIC,
+    overshadowImplementation = true,
+    depluralize = true,
+    jdk9Collections = true,
+    get = {"get*", "is*"},
+    withUnaryOperator = "with*")
 @Value.Immutable
-@Schema(description = "Specifies modifications of an access control list.")
-@JsonDeserialize(builder = ImmutableAccessControlListModifications.Builder.class)
+@JsonTypeName("AccessControlListModifications")
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonSerialize(as = ImmutableAccessControlListModifications.class)
+@JsonDeserialize(as = ImmutableAccessControlListModifications.class)
 public interface AccessControlListModifications {
 
   /**
@@ -71,7 +87,7 @@ public interface AccessControlListModifications {
             mod -> mod,
             (first, second) -> AccessControlEntryModifications.builder()
                 .from(first)
-                .isGuest(first.isGuest() && second.isGuest())
+                .guest(first.isGuest() && second.isGuest())
                 .addUsers(Stream
                     .concat(first.getAddUsers().stream(), second.getAddUsers().stream())
                     .collect(Collectors.toSet()))

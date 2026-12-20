@@ -111,12 +111,12 @@ class AclTest {
             .modifications(List.of(
                 AccessControlEntryModifications.builder()
                     .permission("read")
-                    .isGuest(true)
+                    .guest(true)
                     .addUsers(List.of("james"))
                     .build(),
                 AccessControlEntryModifications.builder()
                     .permission("read")
-                    .isGuest(true)
+                    .guest(true)
                     .addUsers(List.of("anna"))
                     .build()
             ))
