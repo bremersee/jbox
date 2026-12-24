@@ -19,7 +19,6 @@ package org.bremersee.spring.security.core;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -48,15 +47,6 @@ class NormalizedAuthenticationTest {
   @Test
   void getGrantedAuthorityNames() {
     Set<String> actual = target.getGrantedAuthorityNames();
-    assertThat(actual).isEmpty();
-  }
-
-  /**
-   * Gets groups.
-   */
-  @Test
-  void getGroups() {
-    Collection<Group> actual = target.getGroups();
     assertThat(actual).isEmpty();
   }
 

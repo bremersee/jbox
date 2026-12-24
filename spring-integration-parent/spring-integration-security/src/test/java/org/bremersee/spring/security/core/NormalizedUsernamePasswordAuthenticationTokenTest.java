@@ -18,7 +18,6 @@ package org.bremersee.spring.security.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Collection;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -38,32 +37,12 @@ class NormalizedUsernamePasswordAuthenticationTokenTest {
     var target = new NormalizedUsernamePasswordAuthenticationToken(
         principal,
         null,
-        List.of(),
         List.of()
     );
     NormalizedPrincipal actual = target.getPrincipal();
     assertThat(actual)
         .isEqualTo(principal);
     assertThat(target.isAuthenticated()).isTrue();
-  }
-
-  /**
-   * Gets groups.
-   */
-  @Test
-  void getGroups() {
-    NormalizedPrincipal principal = NormalizedUser.empty();
-    List<Group> groups = List.of(NormalizedGroup.of("junit"));
-    var target = new NormalizedUsernamePasswordAuthenticationToken(
-        principal,
-        null,
-        List.of(),
-        groups
-    );
-    assertThat(target.isAuthenticated()).isTrue();
-    Collection<Group> actual = target.getGroups();
-    assertThat(actual)
-        .isEqualTo(groups);
   }
 
   /**
@@ -75,7 +54,6 @@ class NormalizedUsernamePasswordAuthenticationTokenTest {
     var actual = NormalizedUsernamePasswordAuthenticationToken.authenticated(
         principal,
         null,
-        List.of(),
         List.of());
     assertThat(actual).isNotNull();
     assertThat(actual.isAuthenticated()).isTrue();

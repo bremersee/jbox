@@ -19,8 +19,6 @@ package org.bremersee.spring.security.test.context.support;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.stream.Collectors;
-import org.bremersee.spring.security.core.Group;
-import org.bremersee.spring.security.core.NormalizedGroup;
 import org.bremersee.spring.security.core.NormalizedUser;
 import org.bremersee.spring.security.core.NormalizedUsernamePasswordAuthenticationToken;
 import org.jspecify.annotations.NonNull;
@@ -71,14 +69,10 @@ final class WithNormalizedUserSecurityContextFactory
     Collection<GrantedAuthority> authorities = Arrays.stream(user.authorities())
         .map(SimpleGrantedAuthority::new)
         .collect(Collectors.toSet());
-    Collection<Group> groups = Arrays.stream(user.groups())
-        .map(NormalizedGroup::of)
-        .collect(Collectors.toSet());
     Authentication authentication = NormalizedUsernamePasswordAuthenticationToken.authenticated(
         normalizedUser,
         user.password(),
-        authorities,
-        groups);
+        authorities);
     SecurityContext context = this.securityContextHolderStrategy.createEmptyContext();
     context.setAuthentication(authentication);
     return context;

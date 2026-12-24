@@ -17,7 +17,9 @@
 package org.bremersee.spring.security.ldaptive.authentication;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.bremersee.spring.security.core.NormalizedAuthenticationSettings;
 import org.bremersee.spring.security.ldaptive.userdetails.LdaptiveUserDetails;
+import org.jspecify.annotations.NullMarked;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -28,8 +30,11 @@ import org.springframework.security.web.authentication.rememberme.TokenBasedReme
  *
  * @author Christian Bremer
  */
+@NullMarked
 public class LdaptiveTokenBasedRememberMeServices extends TokenBasedRememberMeServices
     implements LdaptiveRememberMeServices {
+
+  private final NormalizedAuthenticationSettings authenticationSettings;
 
   /**
    * Instantiates new ldaptive token based remember-me services.
@@ -41,6 +46,7 @@ public class LdaptiveTokenBasedRememberMeServices extends TokenBasedRememberMeSe
       String key,
       LdaptiveAuthenticationManager authenticationManager) {
     super(key, authenticationManager.getUserDetailsService());
+    this.authenticationSettings = authenticationManager.getAuthenticationSettings();
   }
 
   @Override
@@ -54,7 +60,7 @@ public class LdaptiveTokenBasedRememberMeServices extends TokenBasedRememberMeSe
     if (user instanceof LdaptiveUserDetails ldaptiveUser) {
       return new LdaptiveRememberMeAuthenticationToken(
           getKey(),
-          new LdaptiveAuthenticationToken(ldaptiveUser));
+          new LdaptiveAuthenticationToken(ldaptiveUser, authenticationSettings));
     }
     return super.createSuccessfulAuthentication(request, user);
   }

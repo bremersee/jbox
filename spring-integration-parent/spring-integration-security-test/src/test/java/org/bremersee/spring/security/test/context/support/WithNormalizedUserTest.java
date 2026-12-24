@@ -47,8 +47,7 @@ class WithNormalizedUserTest {
       lastName = "Plurabelle",
       email = "anna@example.org",
       password = "1234",
-      authorities = {"ROLE_TESTER"},
-      groups = {"GROUP_TESTER"})
+      authorities = {"ROLE_TESTER"})
   @Test
   void createSecurityContext() {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -77,9 +76,6 @@ class WithNormalizedUserTest {
     assertThat(actual)
         .extracting(NormalizedAuthentication::getGrantedAuthorityNames)
         .isEqualTo(Set.of("ROLE_TESTER"));
-    assertThat(actual)
-        .extracting(NormalizedAuthentication::getGroupNames)
-        .isEqualTo(Set.of("GROUP_TESTER"));
   }
 
   /**

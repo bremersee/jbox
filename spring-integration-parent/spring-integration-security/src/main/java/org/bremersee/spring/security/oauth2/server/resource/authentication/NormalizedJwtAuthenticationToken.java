@@ -16,16 +16,14 @@
 
 package org.bremersee.spring.security.oauth2.server.resource.authentication;
 
-import static java.util.Objects.requireNonNullElseGet;
-
 import java.io.Serial;
 import java.util.Collection;
-import java.util.List;
+import java.util.Objects;
 import lombok.EqualsAndHashCode;
-import org.bremersee.spring.security.core.Group;
+import lombok.Getter;
 import org.bremersee.spring.security.core.NormalizedAuthentication;
+import org.bremersee.spring.security.core.NormalizedAuthenticationSettings;
 import org.bremersee.spring.security.core.NormalizedPrincipal;
-import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.Transient;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -37,6 +35,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
  * @author Christian Bremer
  */
 @Transient
+@Getter
 @EqualsAndHashCode(callSuper = true)
 public class NormalizedJwtAuthenticationToken extends JwtAuthenticationToken
     implements NormalizedAuthentication {
@@ -45,40 +44,33 @@ public class NormalizedJwtAuthenticationToken extends JwtAuthenticationToken
   private static final long serialVersionUID = 1L;
 
   /**
-   * The principal.
+   * The normalized authentication settings.
+   */
+  private final NormalizedAuthenticationSettings settings;
+
+  /**
+   * The normalized principal.
    */
   private final NormalizedPrincipal principal;
 
   /**
-   * The groups.
-   */
-  private final Collection<Group> groups;
-
-  /**
    * Instantiates a new normalized jwt authentication token.
    *
+   * @param settings the settings
    * @param jwt the jwt
    * @param principal the principal
    * @param authorities the authorities
-   * @param groups the groups
    */
   public NormalizedJwtAuthenticationToken(
+      NormalizedAuthenticationSettings settings,
       Jwt jwt,
       NormalizedPrincipal principal,
-      Collection<? extends GrantedAuthority> authorities,
-      Collection<Group> groups) {
+      Collection<? extends GrantedAuthority> authorities) {
     super(jwt, authorities, principal.getName());
+    this.settings = Objects.requireNonNullElseGet(
+        settings,
+        () -> NormalizedAuthenticationSettings.builder().build());
     this.principal = principal;
-    this.groups = groups;
   }
 
-  @Override
-  public NormalizedPrincipal getPrincipal() {
-    return principal;
-  }
-
-  @Override
-  public @NonNull Collection<Group> getGroups() {
-    return requireNonNullElseGet(groups, List::of);
-  }
 }

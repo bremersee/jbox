@@ -16,12 +16,12 @@
 
 package org.bremersee.spring.security.core;
 
+import java.io.Serializable;
 import org.immutables.serial.Serial;
 import org.immutables.value.Value;
-import org.jspecify.annotations.NonNull;
 
 /**
- * The normalized group.
+ * The normalized authentication settings.
  *
  * @author Christian Bremer
  */
@@ -30,24 +30,58 @@ import org.jspecify.annotations.NonNull;
     overshadowImplementation = true,
     depluralize = true,
     jdk9Collections = true,
-    get = {"get*", "is*"},
-    withUnaryOperator = "with*")
+    get = {"get*", "is*"})
 @Value.Immutable
 @Serial.Version(1L)
-public interface NormalizedGroup extends Group {
+public interface NormalizedAuthenticationSettings extends Serializable {
 
   /**
-   * Creates a new normalized group with the given name.
-   *
-   * @param name the name of the group
-   * @return the normalized group
+   * The constant DEFAULT_ROLE_PREFIX.
    */
-  static NormalizedGroup of(@NonNull String name) {
-    return builder().name(name).build();
+  String DEFAULT_ROLE_PREFIX = "ROLE_";
+
+  /**
+   * The constant DEFAULT_GROUP_PREFIX.
+   */
+  String DEFAULT_GROUP_PREFIX = "GROUP:";
+
+  /**
+   * The constant DEFAULT_SCOPE_PREFIX.
+   */
+  String DEFAULT_SCOPE_PREFIX = "SCOPE_";
+
+  /**
+   * Gets role prefix.
+   *
+   * @return the role prefix
+   */
+  @Value.Default
+  default String getRolePrefix() {
+    return DEFAULT_ROLE_PREFIX;
   }
 
   /**
-   * Gets a new builder.
+   * Gets group prefix.
+   *
+   * @return the group prefix
+   */
+  @Value.Default
+  default String getGroupPrefix() {
+    return DEFAULT_GROUP_PREFIX;
+  }
+
+  /**
+   * Gets scope prefix.
+   *
+   * @return the scope prefix
+   */
+  @Value.Default
+  default String getScopePrefix() {
+    return DEFAULT_SCOPE_PREFIX;
+  }
+
+  /**
+   * Gets new builder.
    *
    * @return the builder
    */
@@ -56,9 +90,9 @@ public interface NormalizedGroup extends Group {
   }
 
   /**
-   * The Builder.
+   * The builder.
    */
-  class Builder extends ImmutableNormalizedGroup.Builder {
+  class Builder extends ImmutableNormalizedAuthenticationSettings.Builder {
 
   }
 

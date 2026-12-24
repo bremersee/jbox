@@ -98,6 +98,7 @@ public class TestConfiguration {
     return new LdaptiveAuthenticationManager(
         connectionFactory.getConnectionConfig(),
         authenticationProperties,
+        null,
         null);
   }
 

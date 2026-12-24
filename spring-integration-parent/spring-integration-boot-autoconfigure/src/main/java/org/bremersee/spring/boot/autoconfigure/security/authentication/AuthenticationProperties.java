@@ -36,6 +36,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import lombok.ToString.Exclude;
+import org.bremersee.spring.security.core.NormalizedAuthenticationSettings;
 import org.bremersee.spring.security.core.NormalizedPrincipalDetails;
 import org.bremersee.spring.security.core.NormalizedUserDetails;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -51,6 +52,21 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @ConfigurationProperties(prefix = "bremersee.authentication")
 @Data
 public class AuthenticationProperties {
+
+  /**
+   * The group prefix.
+   */
+  private String groupPrefix = NormalizedAuthenticationSettings.DEFAULT_GROUP_PREFIX;
+
+  /**
+   * The role prefix.
+   */
+  private String rolePrefix = NormalizedAuthenticationSettings.DEFAULT_ROLE_PREFIX;
+
+  /**
+   * The scope prefix.
+   */
+  private String scopePrefix = NormalizedAuthenticationSettings.DEFAULT_SCOPE_PREFIX;
 
   /**
    * The remember-me properties.
@@ -82,6 +98,19 @@ public class AuthenticationProperties {
    */
   public AuthenticationProperties() {
     super();
+  }
+
+  /**
+   * To normalized authentication settings.
+   *
+   * @return the normalized authentication settings
+   */
+  public NormalizedAuthenticationSettings toNormalizedAuthenticationSettings() {
+    return NormalizedAuthenticationSettings.builder()
+        .groupPrefix(getGroupPrefix())
+        .rolePrefix(getRolePrefix())
+        .scopePrefix(getScopePrefix())
+        .build();
   }
 
   /**
@@ -147,7 +176,12 @@ public class AuthenticationProperties {
     /**
      * The json path to the username.
      */
-    private String nameJsonPath = "$.sub"; // keycloak: $.preferred_username
+    private String nameJsonPath = "$.sub";
+
+    /**
+     * The json path to the username.
+     */
+    private String preferredNameJsonPath = "$.preferred_username";
 
     /**
      * The json path to the first name.
@@ -165,56 +199,15 @@ public class AuthenticationProperties {
     private String emailJsonPath = "$.email";
 
     /**
-     * The json path to the roles.
-     */
-    private String rolesJsonPath = "$.scope"; // keycloak: $.realm_access.roles
-
-    /**
-     * Specifies whether the roles are represented as a json array or as a list separated by
-     * {@link #getRolesValueSeparator()}.
-     */
-    private boolean rolesValueList = false; // keycloak: true
-
-    /**
-     * The roles separator to use if {@link #isRolesValueList()} is set to {@code false}.
-     */
-    private String rolesValueSeparator = " ";
-
-    /**
-     * The default roles.
-     */
-    private List<String> defaultRoles = new ArrayList<>();
-
-    /**
-     * The role mappings.
-     */
-    private List<SimpleMapping> roleMapping = new ArrayList<>();
-
-    /**
-     * The role prefix (like 'ROLE_' or 'SCOPE_').
-     */
-    private String rolePrefix = "SCOPE_"; // keycloak: ROLE_
-
-    /**
-     * The role case transformation.
-     */
-    private CaseTransformation roleCaseTransformation;
-
-    /**
-     * The string replacements for roles.
-     */
-    private List<StringReplacement> roleStringReplacements;
-
-    /**
      * The json path to the groups.
      */
-    private String groupsJsonPath = "$.groups";
+    private String groupsJsonPath = "$.memberships";
 
     /**
      * Specifies whether the groups are represented as a json array or as a list separated by
      * {@link #getGroupsValueSeparator()}.
      */
-    private boolean groupsValueList = false; // keycloak: true
+    private boolean groupsValueList = true;
 
     /**
      * The groups separator to use if {@link #isGroupsValueList()} is set to {@code false}.
@@ -222,95 +215,57 @@ public class AuthenticationProperties {
     private String groupsValueSeparator = " ";
 
     /**
-     * The default groups.
+     * The group mapping.
      */
-    private List<String> defaultGroups = new ArrayList<>();
+    private GrantedAuthorityMapping groupMapping = new GrantedAuthorityMapping();
 
     /**
-     * The group mappings.
+     * The json path to the roles.
      */
-    private List<SimpleMapping> groupMapping = new ArrayList<>();
+    private String rolesJsonPath = "$.realm_access.roles";
 
     /**
-     * The group prefix (like 'GROUP_').
+     * Specifies whether the roles are represented as a json array or as a list separated by
+     * {@link #getRolesValueSeparator()}.
      */
-    private String groupPrefix = "";
+    private boolean rolesValueList = true;
 
     /**
-     * The group case transformation.
+     * The roles separator to use if {@link #isRolesValueList()} is set to {@code false}.
      */
-    private CaseTransformation groupCaseTransformation;
+    private String rolesValueSeparator = " ";
 
     /**
-     * The string replacements for groups.
+     * The role mapping.
      */
-    private List<StringReplacement> groupStringReplacements;
+    private GrantedAuthorityMapping roleMapping = new GrantedAuthorityMapping();
+
+    /**
+     * The json path to the scopes.
+     */
+    private String scopesJsonPath = "$.scope";
+
+    /**
+     * Specifies whether the scopes are represented as a json array or as a list separated by
+     * {@link #getScopesValueSeparator()}.
+     */
+    private boolean scopesValueList = false;
+
+    /**
+     * The scopes separator to use if {@link #isScopesValueList()} is set to {@code false}.
+     */
+    private String scopesValueSeparator = " ";
+
+    /**
+     * The scope mapping.
+     */
+    private GrantedAuthorityMapping scopeMapping = new GrantedAuthorityMapping();
 
     /**
      * Instantiates new jwt converter properties.
      */
     public JwtConverterProperties() {
       super();
-    }
-
-    /**
-     * To role mappings.
-     *
-     * @return the map
-     */
-    public Map<String, String> toRoleMappings() {
-      return Stream.ofNullable(getRoleMapping())
-          .flatMap(Collection::stream)
-          .collect(Collectors.toMap(
-              SimpleMapping::getSource,
-              SimpleMapping::getTarget,
-              (first, second) -> first,
-              LinkedHashMap::new));
-    }
-
-    /**
-     * To group mappings.
-     *
-     * @return the map
-     */
-    public Map<String, String> toGroupMappings() {
-      return Stream.ofNullable(getGroupMapping())
-          .flatMap(Collection::stream)
-          .collect(Collectors.toMap(
-              SimpleMapping::getSource,
-              SimpleMapping::getTarget,
-              (first, second) -> first,
-              LinkedHashMap::new));
-    }
-
-    /**
-     * To role string replacements.
-     *
-     * @return the map
-     */
-    public Map<String, String> toRoleStringReplacements() {
-      return Stream.ofNullable(getRoleStringReplacements())
-          .flatMap(Collection::stream)
-          .collect(Collectors.toMap(
-              StringReplacement::getRegex,
-              StringReplacement::getReplacement,
-              (first, second) -> first,
-              LinkedHashMap::new));
-    }
-
-    /**
-     * To group string replacements.
-     *
-     * @return the map
-     */
-    public Map<String, String> toGroupStringReplacements() {
-      return Stream.ofNullable(getGroupStringReplacements())
-          .flatMap(Collection::stream)
-          .collect(Collectors.toMap(
-              StringReplacement::getRegex,
-              StringReplacement::getReplacement,
-              (first, second) -> first,
-              LinkedHashMap::new));
     }
 
   }
@@ -443,29 +398,9 @@ public class AuthenticationProperties {
     private String groupMemberFormat;
 
     /**
-     * The role mappings.
+     * The role mapping.
      */
-    private List<SimpleMapping> roleMapping;
-
-    /**
-     * The default roles.
-     */
-    private List<String> defaultRoles;
-
-    /**
-     * The role prefix (like 'ROLE_').
-     */
-    private String rolePrefix;
-
-    /**
-     * The role case transformation.
-     */
-    private CaseTransformation roleCaseTransformation;
-
-    /**
-     * The string replacements for roles.
-     */
-    private List<StringReplacement> roleStringReplacements;
+    private GrantedAuthorityMapping roleMapping = new GrantedAuthorityMapping();
 
     /**
      * Instantiates new ldaptive properties.
@@ -502,6 +437,8 @@ public class AuthenticationProperties {
 
     /**
      * The account control evaluator property.
+     *
+     * @author Christian Bremer
      */
     public enum AccountControlEvaluatorProperty {
 
@@ -518,6 +455,8 @@ public class AuthenticationProperties {
 
     /**
      * The group fetch strategy.
+     *
+     * @author Christian Bremer
      */
     public enum GroupFetchStrategy {
 
@@ -567,6 +506,73 @@ public class AuthenticationProperties {
   }
 
   /**
+   * The granted authority mapping.
+   *
+   * @author Christian Bremer
+   */
+  @Data
+  public static class GrantedAuthorityMapping {
+
+    /**
+     * The default authorities.
+     */
+    private List<String> defaultAuthorities = new ArrayList<>();
+
+    /**
+     * The authority mappings.
+     */
+    private List<SimpleMapping> authorityMapping = new ArrayList<>();
+
+    /**
+     * The authority case transformation.
+     */
+    private CaseTransformation caseTransformation;
+
+    /**
+     * The string replacements for authorities.
+     */
+    private List<StringReplacement> authorityStringReplacements;
+
+    /**
+     * Instantiates a new granted authority mapping.
+     */
+    public GrantedAuthorityMapping() {
+      super();
+    }
+
+    /**
+     * Returns a map that contains the original name as key and the replacement as value.
+     *
+     * @return the map
+     */
+    public Map<String, String> toAuthorityMappings() {
+      return Stream.ofNullable(getAuthorityMapping())
+          .flatMap(Collection::stream)
+          .collect(Collectors.toMap(
+              SimpleMapping::getSource,
+              SimpleMapping::getTarget,
+              (first, second) -> first,
+              LinkedHashMap::new));
+    }
+
+    /**
+     * Returns a map that contains the regex as key and the replacement as value.
+     *
+     * @return the map
+     */
+    public Map<String, String> toStringReplacements() {
+      return Stream.ofNullable(getAuthorityStringReplacements())
+          .flatMap(Collection::stream)
+          .collect(Collectors.toMap(
+              StringReplacement::getRegex,
+              StringReplacement::getReplacement,
+              (first, second) -> first,
+              LinkedHashMap::new));
+    }
+
+  }
+
+  /**
    * The simple mapping.
    *
    * @author Christian Bremer
@@ -588,6 +594,8 @@ public class AuthenticationProperties {
 
   /**
    * The case transformation.
+   *
+   * @author Christian Bremer
    */
   public enum CaseTransformation {
 
@@ -696,6 +704,13 @@ public class AuthenticationProperties {
      * The users.
      */
     private List<SimpleUser> users = new ArrayList<>();
+
+    /**
+     * Instantiates new in-memory properties.
+     */
+    public InMemoryProperties() {
+      super();
+    }
 
     /**
      * Build user details.

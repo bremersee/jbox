@@ -16,13 +16,9 @@
 
 package org.bremersee.spring.security.core;
 
-import static java.util.Objects.requireNonNullElseGet;
-
 import java.io.Serial;
 import java.util.Collection;
-import java.util.List;
 import lombok.EqualsAndHashCode;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
@@ -40,11 +36,6 @@ public class NormalizedUsernamePasswordAuthenticationToken
   private static final long serialVersionUID = 1L;
 
   /**
-   * The groups.
-   */
-  private final Collection<Group> groups;
-
-  /**
    * This constructor can be safely used by any code that wishes to create a
    * <code>UsernamePasswordAuthenticationToken</code>, as the {@link #isAuthenticated()}
    * will return <code>false</code>.
@@ -56,7 +47,6 @@ public class NormalizedUsernamePasswordAuthenticationToken
       @Nullable NormalizedPrincipal principal,
       @Nullable Object credentials) {
     super(principal, credentials);
-    this.groups = List.of();
   }
 
   /**
@@ -68,25 +58,17 @@ public class NormalizedUsernamePasswordAuthenticationToken
    * @param principal the principal
    * @param credentials the credentials
    * @param authorities the authorities
-   * @param groups the groups
    */
   public NormalizedUsernamePasswordAuthenticationToken(
       NormalizedPrincipal principal,
       @Nullable Object credentials,
-      Collection<? extends GrantedAuthority> authorities,
-      Collection<Group> groups) {
+      Collection<? extends GrantedAuthority> authorities) {
     super(principal, credentials, authorities);
-    this.groups = requireNonNullElseGet(groups, List::of);
   }
 
   @Override
   public NormalizedPrincipal getPrincipal() {
     return (NormalizedPrincipal) super.getPrincipal();
-  }
-
-  @Override
-  public @NonNull Collection<Group> getGroups() {
-    return groups;
   }
 
   /**
@@ -96,16 +78,13 @@ public class NormalizedUsernamePasswordAuthenticationToken
    * @param principal the principal
    * @param credentials the credentials
    * @param authorities the authorities
-   * @param groups the groups
    * @return NormalizedUsernamePasswordAuthenticationToken with true isAuthenticated() result
    */
   public static NormalizedUsernamePasswordAuthenticationToken authenticated(
       NormalizedPrincipal principal,
       @Nullable Object credentials,
-      Collection<? extends GrantedAuthority> authorities,
-      Collection<Group> groups) {
-    return new NormalizedUsernamePasswordAuthenticationToken(principal, credentials, authorities,
-        groups);
+      Collection<? extends GrantedAuthority> authorities) {
+    return new NormalizedUsernamePasswordAuthenticationToken(principal, credentials, authorities);
   }
 
   /**

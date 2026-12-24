@@ -20,7 +20,6 @@ import static org.springframework.util.ObjectUtils.isEmpty;
 
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -30,7 +29,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 
 /**
- * The normalized authentication token.
+ * The normalized authentication.
  *
  * @author Christian Bremer
  */
@@ -43,6 +42,16 @@ public interface NormalizedAuthentication extends Authentication {
    */
   @Override
   NormalizedPrincipal getPrincipal();
+
+  /**
+   * Gets settings.
+   *
+   * @return the settings
+   */
+  @NonNull
+  default NormalizedAuthenticationSettings getSettings() {
+    return NormalizedAuthenticationSettings.builder().build();
+  }
 
   /**
    * Gets granted authority names.
@@ -61,28 +70,41 @@ public interface NormalizedAuthentication extends Authentication {
   }
 
   /**
-   * Gets groups.
-   *
-   * @return the groups
-   */
-  @NonNull
-  default Collection<Group> getGroups() {
-    return List.of();
-  }
-
-  /**
    * Gets group names.
    *
    * @return the group names
    */
   @NonNull
   default Set<String> getGroupNames() {
-    Collection<Group> groups = getGroups();
-    if (isEmpty(groups)) {
-      return Set.of();
-    }
-    return groups.stream()
-        .map(Group::getName)
+    return getGrantedAuthorityNames().stream()
+        .filter(authority -> authority.startsWith(getSettings().getGroupPrefix()))
+        .map(authority -> authority.substring(getSettings().getGroupPrefix().length()))
+        .collect(Collectors.toSet());
+  }
+
+  /**
+   * Gets role names.
+   *
+   * @return the role names
+   */
+  @NonNull
+  default Set<String> getRoleNames() {
+    return getGrantedAuthorityNames().stream()
+        .filter(authority -> authority.startsWith(getSettings().getRolePrefix()))
+        .map(authority -> authority.substring(getSettings().getRolePrefix().length()))
+        .collect(Collectors.toSet());
+  }
+
+  /**
+   * Gets scopes.
+   *
+   * @return the scopes
+   */
+  @NonNull
+  default Set<String> getScopes() {
+    return getGrantedAuthorityNames().stream()
+        .filter(authority -> authority.startsWith(getSettings().getScopePrefix()))
+        .map(authority -> authority.substring(getSettings().getScopePrefix().length()))
         .collect(Collectors.toSet());
   }
 
@@ -123,6 +145,84 @@ public interface NormalizedAuthentication extends Authentication {
   }
 
   /**
+   * Has role boolean.
+   *
+   * @param roleName the role name
+   * @return the boolean
+   */
+  default boolean hasRole(@Nullable String roleName) {
+    return Optional.ofNullable(roleName)
+        .map(name -> name.startsWith(getSettings().getRolePrefix())
+            ? name.substring(getSettings().getRolePrefix().length())
+            : name)
+        .map(name -> getRoleNames().contains(name))
+        .orElse(false);
+  }
+
+  /**
+   * Has any role boolean.
+   *
+   * @param roleNames the role names
+   * @return the boolean
+   */
+  default boolean hasAnyRole(@Nullable Collection<String> roleNames) {
+    return Optional.ofNullable(roleNames)
+        .map(col -> col.stream().anyMatch(this::hasRole))
+        .orElse(false);
+  }
+
+  /**
+   * Has any role boolean.
+   *
+   * @param roleNames the role names
+   * @return the boolean
+   */
+  default boolean hasAnyRole(@Nullable String... roleNames) {
+    return Optional.ofNullable(roleNames)
+        .map(arr -> hasAnyRole(Arrays.asList(arr)))
+        .orElse(false);
+  }
+
+  /**
+   * Has scope boolean.
+   *
+   * @param scope the scope
+   * @return the boolean
+   */
+  default boolean hasScope(@Nullable String scope) {
+    return Optional.ofNullable(scope)
+        .map(name -> name.startsWith(getSettings().getScopePrefix())
+            ? name.substring(getSettings().getScopePrefix().length())
+            : name)
+        .map(name -> getScopes().contains(name))
+        .orElse(false);
+  }
+
+  /**
+   * Has any scope boolean.
+   *
+   * @param scopes the scopes
+   * @return the boolean
+   */
+  default boolean hasAnyScope(@Nullable Collection<String> scopes) {
+    return Optional.ofNullable(scopes)
+        .map(col -> col.stream().anyMatch(this::hasScope))
+        .orElse(false);
+  }
+
+  /**
+   * Has any scope boolean.
+   *
+   * @param scopes the scopes
+   * @return the boolean
+   */
+  default boolean hasAnyScope(@Nullable String... scopes) {
+    return Optional.ofNullable(scopes)
+        .map(arr -> hasAnyScope(Arrays.asList(arr)))
+        .orElse(false);
+  }
+
+  /**
    * Is in group.
    *
    * @param groupName the group name
@@ -130,7 +230,10 @@ public interface NormalizedAuthentication extends Authentication {
    */
   default boolean isInGroup(@Nullable String groupName) {
     return Optional.ofNullable(groupName)
-        .map(group -> getGroupNames().contains(group))
+        .map(name -> name.startsWith(getSettings().getGroupPrefix())
+            ? name.substring(getSettings().getGroupPrefix().length())
+            : name)
+        .map(name -> getGroupNames().contains(name))
         .orElse(false);
   }
 
