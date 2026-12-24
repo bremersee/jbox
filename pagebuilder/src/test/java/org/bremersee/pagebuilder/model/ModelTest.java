@@ -1,5 +1,5 @@
 /*
- * Copyright 2022-2025 the original author or authors.
+ * Copyright 2022-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,9 +18,6 @@ package org.bremersee.pagebuilder.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectMapper.DefaultTyping;
-import com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.util.List;
@@ -40,6 +37,9 @@ import org.bremersee.xml.JaxbContextData;
 import org.bremersee.xml.JaxbContextDataProvider;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.DefaultTyping;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 
 /**
  * The model test.
@@ -50,7 +50,7 @@ class ModelTest {
 
   private static JaxbContextBuilder jaxbContextBuilder;
 
-  private static ObjectMapper objectMapper;
+  private static JsonMapper jsonMapper;
 
   /**
    * Setups xml and json mapper.
@@ -62,13 +62,14 @@ class ModelTest {
         .add(new JaxbContextData(ObjectFactory.class.getPackage()))
         .initJaxbContext();
 
-    objectMapper = new ObjectMapper();
-    objectMapper.activateDefaultTypingAsProperty(
-        BasicPolymorphicTypeValidator.builder()
-            .allowIfBaseType(Object.class)
-            .build(),
-        DefaultTyping.JAVA_LANG_OBJECT,
-        "_type");
+    jsonMapper = JsonMapper.builder()
+        .activateDefaultTypingAsProperty(
+            BasicPolymorphicTypeValidator.builder()
+                .allowIfBaseType(Object.class)
+                .build(),
+            DefaultTyping.JAVA_LANG_OBJECT,
+            "_type")
+        .build();
   }
 
   /**
@@ -90,14 +91,12 @@ class ModelTest {
 
   /**
    * Json page.
-   *
-   * @throws Exception the exception
    */
   @Test
-  void jsonPage() throws Exception {
+  void jsonPage() {
     CommonPageDto expected = examplePage();
-    String json = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(expected);
-    CommonPageDto actual = objectMapper.readValue(json, CommonPageDto.class);
+    String json = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(expected);
+    CommonPageDto actual = jsonMapper.readValue(json, CommonPageDto.class);
     assertThat(actual)
         .isEqualTo(expected);
   }
@@ -121,14 +120,12 @@ class ModelTest {
 
   /**
    * Json slice.
-   *
-   * @throws Exception the exception
    */
   @Test
-  void jsonSlice() throws Exception {
+  void jsonSlice() {
     CommonSliceDto expected = exampleSlice();
-    String json = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(expected);
-    CommonSliceDto actual = objectMapper.readValue(json, CommonSliceDto.class);
+    String json = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(expected);
+    CommonSliceDto actual = jsonMapper.readValue(json, CommonSliceDto.class);
     assertThat(actual)
         .isEqualTo(expected);
   }
