@@ -174,12 +174,14 @@ public class AclCriteriaAndUpdateBuilder {
    *
    * @param userContext the user context
    * @param accessEvaluation the access evaluation
+   * @param withGuest specifies whether guest should be evaluated
    * @param permissions the permissions
    * @return the criteria
    */
   public Criteria buildPermissionCriteria(
       AclUserContext userContext,
       AccessEvaluation accessEvaluation,
+      boolean withGuest,
       Collection<String> permissions) {
 
     Assert.notNull(userContext, "User context must be present.");
@@ -187,7 +189,7 @@ public class AclCriteriaAndUpdateBuilder {
     Assert.notEmpty(permissions, "At least one permission must be present.");
 
     List<Criteria> permissionCriteriaList = Set.copyOf(permissions).stream()
-        .map(permission -> createAccessCriteria(userContext, permission))
+        .map(permission -> createAccessCriteria(userContext, withGuest, permission))
         .toList();
     Criteria permissionCriteria = accessEvaluation.isAnyPermission()
         ? new Criteria().orOperator(permissionCriteriaList)
@@ -201,10 +203,13 @@ public class AclCriteriaAndUpdateBuilder {
 
   private Criteria createAccessCriteria(
       AclUserContext userContext,
+      boolean withGuest,
       String permission) {
 
     List<Criteria> criteriaList = new ArrayList<>();
-    criteriaList.add(Criteria.where(path(Acl.ENTRIES, permission, Ace.GUEST)).is(true));
+    if (withGuest) {
+      criteriaList.add(Criteria.where(path(Acl.ENTRIES, permission, Ace.GUEST)).is(true));
+    }
     if (!userContext.getName().isBlank()) {
       criteriaList.add(Criteria
           .where(path(Acl.ENTRIES, permission, Ace.USERS))

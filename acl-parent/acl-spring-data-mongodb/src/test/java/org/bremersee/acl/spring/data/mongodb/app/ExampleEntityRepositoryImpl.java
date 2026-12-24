@@ -77,6 +77,7 @@ public class ExampleEntityRepositoryImpl implements ExampleEntityRepositoryCusto
     Criteria accessCriteria = builder.buildPermissionCriteria(
         userContext,
         accessEvaluation,
+        true,
         permissions);
     Criteria otherContentCriteria = Criteria.where(ExampleEntity.OTHER_CONTENT).is(otherContent);
     Query query = Query.query(new Criteria().andOperator(accessCriteria, otherContentCriteria));
@@ -92,6 +93,7 @@ public class ExampleEntityRepositoryImpl implements ExampleEntityRepositoryCusto
     Criteria accessCriteria = builder.buildPermissionCriteria(
         userContext,
         AccessEvaluation.ANY_PERMISSION,
+        true,
         List.of(PermissionConstants.ADMINISTRATION));
     Criteria otherContentCriteria = Criteria.where(ExampleEntity.OTHER_CONTENT).is(otherContent);
     Query query = Query.query(new Criteria().andOperator(accessCriteria, otherContentCriteria));
