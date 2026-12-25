@@ -74,8 +74,7 @@ class DefaultAclMapperTest {
                 .permission("write")
                 .guest(false)
                 .users(List.of("u1", "u2"))
-                .roles(List.of("r1", "r2"))
-                .groups(List.of("g1", "g2"))
+                .authorities(List.of("r1", "r2"))
                 .build()
         ))
         .build();
@@ -84,8 +83,7 @@ class DefaultAclMapperTest {
         .owner("junit")
         .guest("read", true)
         .addUsers("write", List.of("u1", "u2"))
-        .addRoles("write", List.of("r1", "r2"))
-        .addGroups("write", List.of("g1", "g2"))
+        .addAuthorities("write", List.of("r1", "r2"))
         .build();
 
     Acl actual = target.map(source);
@@ -105,8 +103,7 @@ class DefaultAclMapperTest {
         .owner("junit")
         .guest("read", true)
         .addUsers("write", List.of("u1", "u2"))
-        .addRoles("write", List.of("r1", "r2"))
-        .addGroups("write", List.of("g1", "g2"))
+        .addAuthorities("write", List.of("r1", "r2"))
         .build();
 
     AccessControlList expected = AccessControlList.builder()
@@ -120,8 +117,7 @@ class DefaultAclMapperTest {
                 .permission("write")
                 .guest(false)
                 .users(List.of("u1", "u2"))
-                .roles(List.of("r1", "r2"))
-                .groups(List.of("g1", "g2"))
+                .authorities(List.of("r1", "r2"))
                 .build()
         ))
         .build();
@@ -153,8 +149,7 @@ class DefaultAclMapperTest {
                 .permission("write")
                 .guest(false)
                 .users(List.of("u1", "u2"))
-                .roles(List.of("r1", "r2"))
-                .groups(List.of("g1", "g2"))
+                .authorities(List.of("r1", "r2"))
                 .build()
         ))
         .build();
@@ -162,11 +157,10 @@ class DefaultAclMapperTest {
     Acl expected = Acl.builder()
         .owner("junit")
         .guest("read", true)
-        .addRoles("read", List.of("ROLE_ADMIN"))
+        .addAuthorities("read", List.of("ROLE_ADMIN"))
         .addUsers("write", List.of("u1", "u2"))
-        .addRoles("write", List.of("r1", "r2", "ROLE_ADMIN"))
-        .addGroups("write", List.of("g1", "g2"))
-        .addRoles("delete", List.of("ROLE_ADMIN"))
+        .addAuthorities("write", List.of("r1", "r2", "ROLE_ADMIN"))
+        .addAuthorities("delete", List.of("ROLE_ADMIN"))
         .build();
 
     Acl actual = target.map(source);
@@ -188,10 +182,9 @@ class DefaultAclMapperTest {
     Acl source = Acl.builder()
         .owner("junit")
         .guest("read", true)
-        .addRoles("read", List.of("ROLE_ADMIN"))
+        .addAuthorities("read", List.of("ROLE_ADMIN"))
         .addUsers("write", List.of("u1", "u2"))
-        .addRoles("write", List.of("r1", "r2", "ROLE_ADMIN"))
-        .addGroups("write", List.of("g1", "g2"))
+        .addAuthorities("write", List.of("r1", "r2", "ROLE_ADMIN"))
         .build();
 
     AccessControlList expected = AccessControlList.builder()
@@ -209,8 +202,7 @@ class DefaultAclMapperTest {
                 .permission("write")
                 .guest(false)
                 .users(List.of("u1", "u2"))
-                .roles(List.of("r1", "r2"))
-                .groups(List.of("g1", "g2"))
+                .authorities(List.of("r1", "r2"))
                 .build()
         ))
         .build();

@@ -50,13 +50,9 @@ class AccessControlEntryModificationsTest {
         .isEqualTo(Set.of());
     softly.assertThat(actual.getRemoveUsers())
         .isEqualTo(Set.of());
-    softly.assertThat(actual.getAddRoles())
+    softly.assertThat(actual.getAddAuthorities())
         .isEqualTo(Set.of());
-    softly.assertThat(actual.getRemoveRoles())
-        .isEqualTo(Set.of());
-    softly.assertThat(actual.getAddGroups())
-        .isEqualTo(Set.of());
-    softly.assertThat(actual.getRemoveGroups())
+    softly.assertThat(actual.getRemoveAuthorities())
         .isEqualTo(Set.of());
   }
 

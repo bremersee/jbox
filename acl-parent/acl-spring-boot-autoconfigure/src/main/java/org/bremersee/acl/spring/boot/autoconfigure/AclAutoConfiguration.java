@@ -80,9 +80,9 @@ public class AclAutoConfiguration {
   public AclMapper<Acl> aclMapper() {
     String[] defaultPermissions = aclProperties.getMapper().getDefaultPermissions()
         .toArray(new String[0]);
-    boolean hideAdminRoles = aclProperties.getMapper().isHideAdminRoles();
-    Set<String> adminRoles = new HashSet<>(aclProperties.getMapper().getAdminRoles());
-    return new DefaultAclMapper(defaultPermissions, hideAdminRoles, adminRoles);
+    boolean hideAdminAuthorities = aclProperties.getMapper().isHideAdminAuthorities();
+    Set<String> adminAuthorities = new HashSet<>(aclProperties.getMapper().getAdminAuthorities());
+    return new DefaultAclMapper(defaultPermissions, hideAdminAuthorities, adminAuthorities);
   }
 
 }

@@ -48,11 +48,20 @@ public class AclProperties {
   @Data
   public static class AclMapperProperties {
 
+    /**
+     * The default permissions.
+     */
     private List<String> defaultPermissions = new ArrayList<>(PermissionConstants.getAll());
 
-    private boolean hideAdminRoles = false;
+    /**
+     * Specifies whether to hide admin authorities.
+     */
+    private boolean hideAdminAuthorities = false;
 
-    private List<String> adminRoles = new ArrayList<>();
+    /**
+     * The admin authorities.
+     */
+    private List<String> adminAuthorities = new ArrayList<>();
 
     /**
      * Instantiates a new acl mapper properties.

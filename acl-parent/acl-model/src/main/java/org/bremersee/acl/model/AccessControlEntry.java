@@ -64,14 +64,9 @@ public interface AccessControlEntry extends Comparable<AccessControlEntry> {
   String USERS = "users";
 
   /**
-   * The constant ROLES.
+   * The constant AUTHORITIES.
    */
-  String ROLES = "roles";
-
-  /**
-   * The constant GROUPS.
-   */
-  String GROUPS = "groups";
+  String AUTHORITIES = "authorities";
 
   /**
    * Creates new builder.
@@ -119,26 +114,14 @@ public interface AccessControlEntry extends Comparable<AccessControlEntry> {
   }
 
   /**
-   * Specifies the granted roles.
+   * Specifies the granted authorities.
    *
-   * @return the roles
+   * @return the authorities
    */
-  @Schema(description = "Specifies the granted roles.")
-  @JsonProperty(ROLES)
+  @Schema(description = "Specifies the granted authorities.")
+  @JsonProperty(AUTHORITIES)
   @Value.Default
-  default Collection<String> getRoles() {
-    return List.of();
-  }
-
-  /**
-   * Specifies the granted groups.
-   *
-   * @return the groups
-   */
-  @Schema(description = "Specifies the granted groups.")
-  @JsonProperty(GROUPS)
-  @Value.Default
-  default Collection<String> getGroups() {
+  default Collection<String> getAuthorities() {
     return List.of();
   }
 

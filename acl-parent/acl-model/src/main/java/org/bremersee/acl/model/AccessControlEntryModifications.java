@@ -121,46 +121,24 @@ public interface AccessControlEntryModifications extends
   }
 
   /**
-   * Roles to be added.
+   * Authorities to be added.
    *
-   * @return the roles to add
+   * @return the authorities to add
    */
-  @Schema(description = "Roles to be added.")
+  @Schema(description = "Authorities to be added.")
   @Value.Default
-  default Set<String> getAddRoles() {
+  default Set<String> getAddAuthorities() {
     return Set.of();
   }
 
   /**
-   * Roles to be removed.
+   * Authorities to be removed.
    *
-   * @return the roles to remove
+   * @return the authorities to remove
    */
-  @Schema(description = "Roles to be removed.")
+  @Schema(description = "Authorities to be removed.")
   @Value.Default
-  default Set<String> getRemoveRoles() {
-    return Set.of();
-  }
-
-  /**
-   * Groups to be added.
-   *
-   * @return the groups to add
-   */
-  @Schema(description = "Groups to be added.")
-  @Value.Default
-  default Set<String> getAddGroups() {
-    return Set.of();
-  }
-
-  /**
-   * Groups to be removed.
-   *
-   * @return the groups to remove
-   */
-  @Schema(description = "Groups to be removed.")
-  @Value.Default
-  default Set<String> getRemoveGroups() {
+  default Set<String> getRemoveAuthorities() {
     return Set.of();
   }
 

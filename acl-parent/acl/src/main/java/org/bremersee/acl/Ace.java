@@ -1,5 +1,5 @@
 /*
-* Copyright 2019-2026 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,7 +16,6 @@
 
 package org.bremersee.acl;
 
-import static java.util.Collections.unmodifiableSortedSet;
 import static java.util.Objects.nonNull;
 
 import java.util.Collection;
@@ -45,14 +44,9 @@ public interface Ace {
   String USERS = "users";
 
   /**
-   * The constant ROLES.
+   * The constant AUTHORITIES.
    */
-  String ROLES = "roles";
-
-  /**
-   * The constant GROUPS.
-   */
-  String GROUPS = "groups";
+  String AUTHORITIES = "authorities";
 
   /**
    * Builder ace builder.
@@ -87,18 +81,11 @@ public interface Ace {
   SortedSet<String> getUsers();
 
   /**
-   * Gets roles.
+   * Gets authorities.
    *
-   * @return the roles
+   * @return the authorities
    */
-  SortedSet<String> getRoles();
-
-  /**
-   * Gets groups.
-   *
-   * @return the groups
-   */
-  SortedSet<String> getGroups();
+  SortedSet<String> getAuthorities();
 
   /**
    * The ace builder.
@@ -113,9 +100,7 @@ public interface Ace {
 
     private final TreeSet<String> users = new TreeSet<>(String::compareToIgnoreCase);
 
-    private final TreeSet<String> roles = new TreeSet<>(String::compareToIgnoreCase);
-
-    private final TreeSet<String> groups = new TreeSet<>(String::compareToIgnoreCase);
+    private final TreeSet<String> authorities = new TreeSet<>(String::compareToIgnoreCase);
 
     /**
      * Instantiates a new ace builder.
@@ -134,8 +119,7 @@ public interface Ace {
       if (nonNull(ace)) {
         guest(ace.isGuest());
         users(ace.getUsers());
-        roles(ace.getRoles());
-        groups(ace.getGroups());
+        authorities(ace.getAuthorities());
       }
       return this;
     }
@@ -193,83 +177,42 @@ public interface Ace {
     }
 
     /**
-     * Roles ace builder.
+     * Sets authorities.
      *
-     * @param roles the roles
+     * @param authorities the authorities
      * @return the ace builder
      */
-    public AceBuilder roles(Collection<String> roles) {
-      this.roles.clear();
-      return addRoles(nonNull(roles) ? roles : List.of());
+    public AceBuilder authorities(Collection<String> authorities) {
+      this.authorities.clear();
+      return addAuthorities(nonNull(authorities) ? authorities : List.of());
     }
 
     /**
-     * Add roles ace builder.
+     * Add authorities.
      *
-     * @param roles the roles
+     * @param authorities the authorities
      * @return the ace builder
      */
-    public AceBuilder addRoles(Collection<String> roles) {
-      if (nonNull(roles)) {
-        roles.stream()
+    public AceBuilder addAuthorities(Collection<String> authorities) {
+      if (nonNull(authorities)) {
+        authorities.stream()
             .filter(entry -> nonNull(entry) && !entry.isBlank())
-            .forEach(this.roles::add);
+            .forEach(this.authorities::add);
       }
       return this;
     }
 
     /**
-     * Remove roles ace builder.
+     * Remove authorities.
      *
-     * @param roles the roles
+     * @param authorities the authorities
      * @return the ace builder
      */
-    public AceBuilder removeRoles(Collection<String> roles) {
-      if (nonNull(roles)) {
-        roles.stream()
+    public AceBuilder removeAuthorities(Collection<String> authorities) {
+      if (nonNull(authorities)) {
+        authorities.stream()
             .filter(Objects::nonNull)
-            .forEach(this.roles::remove);
-      }
-      return this;
-    }
-
-    /**
-     * Groups ace builder.
-     *
-     * @param groups the groups
-     * @return the ace builder
-     */
-    public AceBuilder groups(Collection<String> groups) {
-      this.groups.clear();
-      return addGroups(nonNull(groups) ? groups : List.of());
-    }
-
-    /**
-     * Add groups ace builder.
-     *
-     * @param groups the groups
-     * @return the ace builder
-     */
-    public AceBuilder addGroups(Collection<String> groups) {
-      if (nonNull(groups)) {
-        groups.stream()
-            .filter(entry -> nonNull(entry) && !entry.isBlank())
-            .forEach(this.groups::add);
-      }
-      return this;
-    }
-
-    /**
-     * Remove groups ace builder.
-     *
-     * @param groups the groups
-     * @return the ace builder
-     */
-    public AceBuilder removeGroups(Collection<String> groups) {
-      if (nonNull(groups)) {
-        groups.stream()
-            .filter(Objects::nonNull)
-            .forEach(this.groups::remove);
+            .forEach(this.authorities::remove);
       }
       return this;
     }
@@ -280,59 +223,9 @@ public interface Ace {
      * @return the ace
      */
     public Ace build() {
-      return new AceImpl(guest, users, roles, groups);
+      return new AceImpl(guest, users, authorities);
     }
 
-  }
-
-  /**
-   * The ace implementation.
-   *
-   * @author Christian Bremer
-   */
-  @ToString
-  @EqualsAndHashCode
-  class AceImpl implements Ace {
-
-    private final boolean guestFlag;
-
-    private final SortedSet<String> userSet;
-
-    private final SortedSet<String> roleSet;
-
-    private final SortedSet<String> groupSet;
-
-    private AceImpl(
-        boolean guest,
-        SortedSet<String> users,
-        SortedSet<String> roles,
-        SortedSet<String> groups) {
-
-      this.guestFlag = guest;
-      this.userSet = unmodifiableSortedSet(users);
-      this.roleSet = unmodifiableSortedSet(roles);
-      this.groupSet = unmodifiableSortedSet(groups);
-    }
-
-    @Override
-    public boolean isGuest() {
-      return guestFlag;
-    }
-
-    @Override
-    public SortedSet<String> getUsers() {
-      return userSet;
-    }
-
-    @Override
-    public SortedSet<String> getRoles() {
-      return roleSet;
-    }
-
-    @Override
-    public SortedSet<String> getGroups() {
-      return groupSet;
-    }
   }
 
 }

@@ -29,7 +29,7 @@ import org.springframework.data.mongodb.core.mapping.Field;
  *
  * @author Christian Bremer
  */
-@Document(collection = "alc-example-collection")
+@Document(collection = "acl-example-collection")
 @AclHolder(path = "acl")
 @Data
 @NoArgsConstructor

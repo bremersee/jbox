@@ -17,6 +17,8 @@
 package org.bremersee.acl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +29,7 @@ import org.bremersee.acl.model.AccessControlEntryModifications;
 import org.bremersee.acl.model.AccessControlListModifications;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.security.core.Authentication;
 
 /**
  * The acl test.
@@ -49,7 +52,7 @@ class AclTest {
     for (String permission : PermissionConstants.getAll()) {
       softly.assertThat(actual.getPermissionMap().get(permission))
           .isNotNull()
-          .extracting(Ace::getRoles, InstanceOfAssertFactories.collection(String.class))
+          .extracting(Ace::getAuthorities, InstanceOfAssertFactories.collection(String.class))
           .containsExactly("ROLE_ADMIN");
     }
   }
@@ -76,6 +79,10 @@ class AclTest {
    */
   @Test
   void modifyWithOwner() {
+    Authentication authentication = mock(Authentication.class);
+    doReturn("anna")
+        .when(authentication)
+        .getName();
     Acl target = Acl.builder().owner("anna").build();
     Optional<Acl> actual = target.modify(
         AccessControlListModifications.builder()
@@ -86,9 +93,7 @@ class AclTest {
                     .build()
             ))
             .build(),
-        AclUserContext.builder()
-            .name("anna")
-            .build(),
+        authentication,
         AccessEvaluation.ALL_PERMISSIONS,
         List.of(PermissionConstants.ADMINISTRATION));
     assertThat(actual)
@@ -103,6 +108,10 @@ class AclTest {
    */
   @Test
   void modifyWithPermission() {
+    Authentication authentication = mock(Authentication.class);
+    doReturn("james")
+        .when(authentication)
+        .getName();
     Acl target = Acl.builder().owner("anna")
         .addUsers(PermissionConstants.ADMINISTRATION, List.of("james"))
         .build();
@@ -121,9 +130,7 @@ class AclTest {
                     .build()
             ))
             .build(),
-        AclUserContext.builder()
-            .name("james")
-            .build(),
+        authentication,
         AccessEvaluation.ANY_PERMISSION,
         List.of(PermissionConstants.ADMINISTRATION));
     assertThat(actual)
@@ -144,7 +151,7 @@ class AclTest {
         .build();
     Optional<Acl> actual = target.modify(
         AccessControlListModifications.builder().build(),
-        AclUserContext.builder().build(),
+        null,
         AccessEvaluation.ANY_PERMISSION,
         List.of(PermissionConstants.ADMINISTRATION));
     assertThat(actual)

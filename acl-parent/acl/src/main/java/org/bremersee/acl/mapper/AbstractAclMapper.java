@@ -42,14 +42,14 @@ public abstract class AbstractAclMapper<T extends Acl> implements AclMapper<T> {
   protected final Set<String> defaultPermissions;
 
   /**
-   * The hide admin roles.
+   * Specifies whether to hide admin authorities.
    */
-  protected final boolean hideAdminRoles;
+  protected final boolean hideAdminAuthorities;
 
   /**
-   * The admin roles.
+   * The admin authorities.
    */
-  protected Set<String> adminRoles;
+  protected Set<String> adminAuthorities;
 
   /**
    * Instantiates a new abstract acl mapper.
@@ -62,18 +62,18 @@ public abstract class AbstractAclMapper<T extends Acl> implements AclMapper<T> {
    * Instantiates a new abstract acl mapper.
    *
    * @param defaultPermissions the default permissions
-   * @param hideAdminRoles the hide admin roles
-   * @param adminRoles the admin roles
+   * @param hideAdminAuthorities the hide admin authorities
+   * @param adminAuthorities the admin authorities
    */
   protected AbstractAclMapper(
       String[] defaultPermissions,
-      boolean hideAdminRoles,
-      Set<String> adminRoles) {
+      boolean hideAdminAuthorities,
+      Set<String> adminAuthorities) {
     this.defaultPermissions = isNull(defaultPermissions)
         ? Set.of()
         : Set.of(defaultPermissions);
-    this.hideAdminRoles = hideAdminRoles;
-    this.adminRoles = nonNull(adminRoles) ? Set.copyOf(adminRoles) : Set.of();
+    this.hideAdminAuthorities = hideAdminAuthorities;
+    this.adminAuthorities = nonNull(adminAuthorities) ? Set.copyOf(adminAuthorities) : Set.of();
   }
 
   @Override
@@ -82,7 +82,7 @@ public abstract class AbstractAclMapper<T extends Acl> implements AclMapper<T> {
     Acl source = Acl.builder()
         .from(isNull(acl) ? Acl.builder().build() : acl)
         .addPermissions(defaultPermissions)
-        .removeRoles(hideAdminRoles ? adminRoles : List.of())
+        .removeAuthorities(hideAdminAuthorities ? adminAuthorities : List.of())
         .build();
     return AccessControlList.builder()
         .owner(source.getOwner())
@@ -90,9 +90,8 @@ public abstract class AbstractAclMapper<T extends Acl> implements AclMapper<T> {
             .map(entry -> AccessControlEntry.builder()
                 .permission(entry.getKey())
                 .guest(entry.getValue().isGuest())
-                .groups(entry.getValue().getGroups())
                 .users(entry.getValue().getUsers())
-                .roles(entry.getValue().getRoles())
+                .authorities(entry.getValue().getAuthorities())
                 .build())
             .collect(Collectors.toCollection(TreeSet::new)))
         .build();

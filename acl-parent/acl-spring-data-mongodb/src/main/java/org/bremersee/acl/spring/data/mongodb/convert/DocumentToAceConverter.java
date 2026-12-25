@@ -44,8 +44,7 @@ public class DocumentToAceConverter implements Converter<Document, Ace> {
     return Ace.builder()
         .guest(source.getBoolean(Ace.GUEST, false))
         .users(source.getList(Ace.USERS, String.class, List.of()))
-        .roles(source.getList(Ace.ROLES, String.class, List.of()))
-        .groups(source.getList(Ace.GROUPS, String.class, List.of()))
+        .authorities(source.getList(Ace.AUTHORITIES, String.class, List.of()))
         .build();
   }
 

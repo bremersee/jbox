@@ -46,10 +46,7 @@ class AceTest {
         .extracting(Ace::getUsers, InstanceOfAssertFactories.collection(String.class))
         .isEmpty();
     softly.assertThat(actual)
-        .extracting(Ace::getRoles, InstanceOfAssertFactories.collection(String.class))
-        .isEmpty();
-    softly.assertThat(actual)
-        .extracting(Ace::getGroups, InstanceOfAssertFactories.collection(String.class))
+        .extracting(Ace::getAuthorities, InstanceOfAssertFactories.collection(String.class))
         .isEmpty();
 
     actual = Ace.builder().from(null).build();
@@ -97,18 +94,18 @@ class AceTest {
   }
 
   /**
-   * Gets roles.
+   * Gets authorities.
    *
    * @param softly the softly
    */
   @Test
-  void getRoles(SoftAssertions softly) {
+  void getAuthorities(SoftAssertions softly) {
     Ace actual = Ace.builder()
-        .roles(List.of("5", "7", "9"))
-        .addRoles(List.of("2", "8"))
-        .removeRoles(List.of("7"))
+        .authorities(List.of("5", "7", "9"))
+        .addAuthorities(List.of("2", "8"))
+        .removeAuthorities(List.of("7"))
         .build();
-    softly.assertThat(actual.getRoles())
+    softly.assertThat(actual.getAuthorities())
         .containsExactly("2", "5", "8", "9");
     softly.assertThat(Ace.builder().from(actual).build())
         .isEqualTo(actual);
@@ -116,23 +113,4 @@ class AceTest {
         .contains("2");
   }
 
-  /**
-   * Gets groups.
-   *
-   * @param softly the softly
-   */
-  @Test
-  void getGroups(SoftAssertions softly) {
-    Ace actual = Ace.builder()
-        .groups(List.of("5", "7", "9"))
-        .addGroups(List.of("2", "8"))
-        .removeGroups(List.of("7"))
-        .build();
-    softly.assertThat(actual.getGroups())
-        .containsExactly("2", "5", "8", "9");
-    softly.assertThat(Ace.builder().from(actual).build())
-        .isEqualTo(actual);
-    softly.assertThat(actual.toString())
-        .contains("2");
-  }
 }

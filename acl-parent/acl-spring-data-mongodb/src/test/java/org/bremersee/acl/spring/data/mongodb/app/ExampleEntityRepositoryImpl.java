@@ -22,7 +22,6 @@ import java.util.Optional;
 import org.bremersee.acl.AccessEvaluation;
 import org.bremersee.acl.Acl;
 import org.bremersee.acl.PermissionConstants;
-import org.bremersee.acl.AclUserContext;
 import org.bremersee.acl.model.AccessControlListModifications;
 import org.bremersee.acl.spring.data.mongodb.AclCriteriaAndUpdateBuilder;
 import org.bremersee.acl.spring.data.mongodb.AclIndexOperations;
@@ -34,6 +33,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
+import org.springframework.security.core.Authentication;
 
 /**
  * The example entity repository.
@@ -70,33 +70,39 @@ public class ExampleEntityRepositoryImpl implements ExampleEntityRepositoryCusto
   @Override
   public Optional<ExampleEntity> findByOtherContent(
       String otherContent,
-      AclUserContext userContext,
+      Authentication authentication,
       AccessEvaluation accessEvaluation,
       Collection<String> permissions) {
 
-    Criteria accessCriteria = builder.buildPermissionCriteria(
-        userContext,
+    Optional<Criteria> accessCriteria = builder.buildPermissionCriteria(
+        authentication,
         accessEvaluation,
         true,
         permissions);
     Criteria otherContentCriteria = Criteria.where(ExampleEntity.OTHER_CONTENT).is(otherContent);
-    Query query = Query.query(new Criteria().andOperator(accessCriteria, otherContentCriteria));
+    Criteria criteria = accessCriteria
+        .map(c -> new Criteria().andOperator(c, otherContentCriteria))
+        .orElse(otherContentCriteria);
+    Query query = Query.query(criteria);
     return Optional.ofNullable(mongoTemplate.findOne(query, ExampleEntity.class));
   }
 
   @Override
   public Optional<ExampleEntity> modifyAclByOtherContent(
       String otherContent,
-      AclUserContext userContext,
+      Authentication authentication,
       AccessControlListModifications modifications) {
 
-    Criteria accessCriteria = builder.buildPermissionCriteria(
-        userContext,
+    Optional<Criteria> accessCriteria = builder.buildPermissionCriteria(
+        authentication,
         AccessEvaluation.ANY_PERMISSION,
         true,
         List.of(PermissionConstants.ADMINISTRATION));
     Criteria otherContentCriteria = Criteria.where(ExampleEntity.OTHER_CONTENT).is(otherContent);
-    Query query = Query.query(new Criteria().andOperator(accessCriteria, otherContentCriteria));
+    Criteria criteria = accessCriteria
+        .map(c -> new Criteria().andOperator(c, otherContentCriteria))
+        .orElse(otherContentCriteria);
+    Query query = Query.query(criteria);
     AclModificationUpdate updates = builder.buildUpdate(modifications);
     updates.getPreparationUpdates()
         .forEach(preparationUpdate -> mongoTemplate
@@ -124,10 +130,10 @@ public class ExampleEntityRepositoryImpl implements ExampleEntityRepositoryCusto
   @Override
   public Optional<ExampleEntity> changeOwnerByOtherContent(
       String otherContent,
-      AclUserContext userContext,
+      Authentication authentication,
       String newOwner) {
 
-    Criteria accessCriteria = builder.buildUpdateOwnerCriteria(userContext);
+    Criteria accessCriteria = builder.buildUpdateOwnerCriteria(authentication);
     Criteria otherContentCriteria = Criteria.where(ExampleEntity.OTHER_CONTENT).is(otherContent);
     Query query = Query.query(new Criteria().andOperator(accessCriteria, otherContentCriteria));
     Update update = builder.buildUpdate(newOwner);

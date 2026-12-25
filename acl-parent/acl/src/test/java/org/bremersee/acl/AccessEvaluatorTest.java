@@ -17,11 +17,15 @@
 package org.bremersee.acl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 
 import java.util.List;
 import org.assertj.core.api.junit.jupiter.SoftAssertionsExtension;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 /**
  * The access evaluator test.
@@ -36,10 +40,11 @@ class AccessEvaluatorTest {
    */
   @Test
   void hasPermissionWithAclNull() {
+    Authentication authentication = mock(Authentication.class);
     assertThat(
         AccessEvaluator
             .of(null)
-            .hasPermission(AclUserContext.builder().build(), ""))
+            .hasPermission(authentication, ""))
         .isFalse();
   }
 
@@ -48,10 +53,11 @@ class AccessEvaluatorTest {
    */
   @Test
   void hasPermissionWithPermissionNull() {
+    Authentication authentication = mock(Authentication.class);
     assertThat(
         AccessEvaluator
             .of(Acl.builder().build())
-            .hasPermission(AclUserContext.builder().build(), null))
+            .hasPermission(authentication, null))
         .isFalse();
   }
 
@@ -60,10 +66,14 @@ class AccessEvaluatorTest {
    */
   @Test
   void hasPermissionWithUserIsOwner() {
+    Authentication authentication = mock(Authentication.class);
+    doReturn("junit")
+        .when(authentication)
+        .getName();
     assertThat(
         AccessEvaluator
             .of(Acl.builder().owner("junit").build())
-            .hasPermission(AclUserContext.builder().name("junit").build(), ""))
+            .hasPermission(authentication, ""))
         .isTrue();
   }
 
@@ -75,7 +85,7 @@ class AccessEvaluatorTest {
     assertThat(
         AccessEvaluator
             .of(Acl.builder().owner("anna").addPermissions(List.of("read")).guest(true).build())
-            .hasPermission(AclUserContext.builder().name("junit").build(), "read"))
+            .hasPermission(null, "read"))
         .isTrue();
   }
 
@@ -84,38 +94,33 @@ class AccessEvaluatorTest {
    */
   @Test
   void hasPermissionWithUser() {
+    Authentication authentication = mock(Authentication.class);
+    doReturn("junit")
+        .when(authentication)
+        .getName();
     assertThat(
         AccessEvaluator
             .of(Acl.builder().owner("anna").addUsers("read", List.of("junit")).build())
-            .hasPermission(AclUserContext.builder().name("junit").build(), "read"))
+            .hasPermission(authentication, "read"))
         .isTrue();
   }
 
   /**
-   * Has permission with role.
+   * Has permission with authority.
    */
   @Test
-  void hasPermissionWithRole() {
+  void hasPermissionWithAuthority() {
+    Authentication authentication = mock(Authentication.class);
+    doReturn("junit")
+        .when(authentication)
+        .getName();
+    doReturn(List.of(new SimpleGrantedAuthority("aRole")))
+        .when(authentication)
+        .getAuthorities();
     assertThat(
         AccessEvaluator
-            .of(Acl.builder().owner("anna").addRoles("read", List.of("aRole")).build())
-            .hasPermission(
-                AclUserContext.builder().name("junit").roles(List.of("aRole")).build(),
-                "read"))
-        .isTrue();
-  }
-
-  /**
-   * Has permission with group.
-   */
-  @Test
-  void hasPermissionWithGroup() {
-    assertThat(
-        AccessEvaluator
-            .of(Acl.builder().owner("anna").addGroups("read", List.of("aGroup")).build())
-            .hasPermission(
-                AclUserContext.builder().name("junit").groups(List.of("aGroup")).build(),
-                "read"))
+            .of(Acl.builder().owner("anna").addAuthorities("read", List.of("aRole")).build())
+            .hasPermission(authentication, "read"))
         .isTrue();
   }
 
@@ -124,11 +129,18 @@ class AccessEvaluatorTest {
    */
   @Test
   void hasPermissionsWithAny() {
+    Authentication authentication = mock(Authentication.class);
+    doReturn("junit")
+        .when(authentication)
+        .getName();
+    doReturn(List.of(new SimpleGrantedAuthority("aGroup")))
+        .when(authentication)
+        .getAuthorities();
     assertThat(
         AccessEvaluator
-            .of(Acl.builder().owner("anna").addGroups("read", List.of("aGroup")).build())
+            .of(Acl.builder().owner("anna").addAuthorities("read", List.of("aGroup")).build())
             .hasPermissions(
-                AclUserContext.builder().name("junit").groups(List.of("aGroup")).build(),
+                authentication,
                 AccessEvaluation.ANY_PERMISSION,
                 List.of("delete", "write", "read")))
         .isTrue();
@@ -139,15 +151,22 @@ class AccessEvaluatorTest {
    */
   @Test
   void hasPermissionsWithAll() {
+    Authentication authentication = mock(Authentication.class);
+    doReturn("junit")
+        .when(authentication)
+        .getName();
+    doReturn(List.of(new SimpleGrantedAuthority("aGroup")))
+        .when(authentication)
+        .getAuthorities();
     assertThat(
         AccessEvaluator
             .of(Acl.builder()
                 .owner("anna")
-                .addGroups("read", List.of("aGroup"))
-                .addGroups("write", List.of("aGroup"))
+                .addAuthorities("read", List.of("aGroup"))
+                .addAuthorities("write", List.of("aGroup"))
                 .build())
             .hasPermissions(
-                AclUserContext.builder().name("junit").groups(List.of("aGroup")).build(),
+                authentication,
                 AccessEvaluation.ALL_PERMISSIONS,
                 List.of("write", "read")))
         .isTrue();

@@ -46,8 +46,7 @@ class JacksonModuleTest {
     Acl expected = Acl.builder()
         .owner("junit")
         .addPermissions(PermissionConstants.getAll())
-        .addGroups(PermissionConstants.READ, List.of("USER", "GUEST"))
-        .addRoles(PermissionConstants.WRITE, List.of("ADMIN"))
+        .addAuthorities(PermissionConstants.WRITE, List.of("ADMIN"))
         .build();
     Model model = new Model();
     model.setAcl(expected);

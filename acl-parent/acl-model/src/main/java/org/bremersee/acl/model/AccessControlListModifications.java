@@ -94,17 +94,12 @@ public interface AccessControlListModifications {
                 .removeUsers(Stream
                     .concat(first.getRemoveUsers().stream(), second.getRemoveUsers().stream())
                     .collect(Collectors.toSet()))
-                .addRoles(Stream
-                    .concat(first.getAddRoles().stream(), second.getAddRoles().stream())
+                .addAuthorities(Stream
+                    .concat(first.getAddAuthorities().stream(), second.getAddAuthorities().stream())
                     .collect(Collectors.toSet()))
-                .removeRoles(Stream
-                    .concat(first.getRemoveRoles().stream(), second.getRemoveRoles().stream())
-                    .collect(Collectors.toSet()))
-                .addGroups(Stream
-                    .concat(first.getAddGroups().stream(), second.getAddGroups().stream())
-                    .collect(Collectors.toSet()))
-                .removeGroups(Stream
-                    .concat(first.getRemoveGroups().stream(), second.getRemoveGroups().stream())
+                .removeAuthorities(Stream
+                    .concat(first.getRemoveAuthorities().stream(),
+                        second.getRemoveAuthorities().stream())
                     .collect(Collectors.toSet()))
                 .build()))
         .values();

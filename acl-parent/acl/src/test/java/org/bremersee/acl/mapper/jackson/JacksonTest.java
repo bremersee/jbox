@@ -16,7 +16,7 @@
 
 package org.bremersee.acl.mapper.jackson;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
@@ -46,8 +46,8 @@ class JacksonTest {
     Acl expected = Acl.builder()
         .owner("junit")
         .addPermissions(PermissionConstants.getAll())
-        .addRoles(PermissionConstants.READ, List.of("USER", "GUEST"))
-        .addRoles(PermissionConstants.WRITE, List.of("ADMIN"))
+        .addAuthorities(PermissionConstants.READ, List.of("USER", "GUEST"))
+        .addAuthorities(PermissionConstants.WRITE, List.of("ADMIN"))
         .build();
     Model model = new Model();
     model.setAcl(expected);
