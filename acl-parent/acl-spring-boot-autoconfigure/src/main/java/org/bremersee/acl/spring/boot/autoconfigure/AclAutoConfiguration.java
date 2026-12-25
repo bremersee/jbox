@@ -71,7 +71,7 @@ public class AclAutoConfiguration {
   }
 
   /**
-   * Acl mapper acl mapper.
+   * Creates acl mapper.
    *
    * @return the acl mapper
    */

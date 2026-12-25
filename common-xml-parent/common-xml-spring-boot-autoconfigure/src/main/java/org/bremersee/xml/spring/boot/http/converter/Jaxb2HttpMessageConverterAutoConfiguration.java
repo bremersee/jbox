@@ -44,7 +44,10 @@ import org.springframework.util.ClassUtils;
  * @author Christian Bremer
  */
 @ConditionalOnWebApplication(type = Type.SERVLET)
-@ConditionalOnClass(JaxbContextBuilder.class)
+@ConditionalOnClass(name = {
+    "org.bremersee.xml.JaxbContextBuilder",
+    "org.bremersee.xml.http.converter.Jaxb2HttpMessageConverter"
+})
 @AutoConfigureAfter(JaxbContextBuilderAutoConfiguration.class)
 @AutoConfiguration
 public class Jaxb2HttpMessageConverterAutoConfiguration {

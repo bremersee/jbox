@@ -40,6 +40,7 @@ import tools.jackson.databind.json.JsonMapper.Builder;
  */
 @ConditionalOnWebApplication
 @ConditionalOnClass(name = {
+    "org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer",
     "org.bremersee.acl.mapper.jackson.AclModule",
     "tools.jackson.databind.json.JsonMapper"})
 @AutoConfiguration
