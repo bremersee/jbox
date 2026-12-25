@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AbstractAclMapper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Acl</a> &gt; <a href="index.source.html" class="el_package">org.bremersee.acl.mapper</a> &gt; <span class="el_source">AbstractAclMapper.java</span></div><h1>AbstractAclMapper.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2022-2026 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.bremersee.acl.mapper;
+
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
+
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import org.bremersee.acl.Acl;
+import org.bremersee.acl.PermissionConstants;
+import org.bremersee.acl.model.AccessControlEntry;
+import org.bremersee.acl.model.AccessControlList;
+
+/**
+ * The abstract acl mapper.
+ *
+ * @param &lt;T&gt; the type parameter
+ * @author Christian Bremer
+ */
+public abstract class AbstractAclMapper&lt;T extends Acl&gt; implements AclMapper&lt;T&gt; {
+
+  /**
+   * The default permissions.
+   */
+  protected final Set&lt;String&gt; defaultPermissions;
+
+  /**
+   * Specifies whether to hide admin authorities.
+   */
+  protected final boolean hideAdminAuthorities;
+
+  /**
+   * The admin authorities.
+   */
+  protected Set&lt;String&gt; adminAuthorities;
+
+  /**
+   * Instantiates a new abstract acl mapper.
+   */
+  protected AbstractAclMapper() {
+<span class="fc" id="L58">    this(PermissionConstants.getAll().toArray(new String[0]), false, null);</span>
+<span class="fc" id="L59">  }</span>
+
+  /**
+   * Instantiates a new abstract acl mapper.
+   *
+   * @param defaultPermissions the default permissions
+   * @param hideAdminAuthorities the hide admin authorities
+   * @param adminAuthorities the admin authorities
+   */
+  protected AbstractAclMapper(
+      String[] defaultPermissions,
+      boolean hideAdminAuthorities,
+<span class="fc" id="L71">      Set&lt;String&gt; adminAuthorities) {</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">    this.defaultPermissions = isNull(defaultPermissions)</span>
+<span class="fc" id="L73">        ? Set.of()</span>
+<span class="fc" id="L74">        : Set.of(defaultPermissions);</span>
+<span class="fc" id="L75">    this.hideAdminAuthorities = hideAdminAuthorities;</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">    this.adminAuthorities = nonNull(adminAuthorities) ? Set.copyOf(adminAuthorities) : Set.of();</span>
+<span class="fc" id="L77">  }</span>
+
+  @Override
+  public AccessControlList map(T acl) {
+
+<span class="fc" id="L82">    Acl source = Acl.builder()</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        .from(isNull(acl) ? Acl.builder().build() : acl)</span>
+<span class="fc" id="L84">        .addPermissions(defaultPermissions)</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        .removeAuthorities(hideAdminAuthorities ? adminAuthorities : List.of())</span>
+<span class="fc" id="L86">        .build();</span>
+<span class="fc" id="L87">    return AccessControlList.builder()</span>
+<span class="fc" id="L88">        .owner(source.getOwner())</span>
+<span class="fc" id="L89">        .entries(source.getPermissionMap().entrySet().stream()</span>
+<span class="fc" id="L90">            .map(entry -&gt; AccessControlEntry.builder()</span>
+<span class="fc" id="L91">                .permission(entry.getKey())</span>
+<span class="fc" id="L92">                .guest(entry.getValue().isGuest())</span>
+<span class="fc" id="L93">                .users(entry.getValue().getUsers())</span>
+<span class="fc" id="L94">                .authorities(entry.getValue().getAuthorities())</span>
+<span class="fc" id="L95">                .build())</span>
+<span class="fc" id="L96">            .collect(Collectors.toCollection(TreeSet::new)))</span>
+<span class="fc" id="L97">        .build();</span>
+  }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

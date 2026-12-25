@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AccessControlListModifications.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Acl Model</a> &gt; <a href="index.source.html" class="el_package">org.bremersee.acl.model</a> &gt; <span class="el_source">AccessControlListModifications.java</span></div><h1>AccessControlListModifications.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2022-2026 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.bremersee.acl.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonTypeName;
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.Collection;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.immutables.value.Value;
+import org.immutables.value.Value.Style.ImplementationVisibility;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
+
+/**
+ * Specifies modifications of an access control list.
+ *
+ * @author Christian Bremer
+ */
+@Schema(
+    name = &quot;AccessControlListModifications&quot;,
+    description = &quot;Specifies modifications of an access control list.&quot;)
+@Value.Style(
+    visibility = ImplementationVisibility.PUBLIC,
+    overshadowImplementation = true,
+    depluralize = true,
+    jdk9Collections = true,
+    get = {&quot;get*&quot;, &quot;is*&quot;},
+    withUnaryOperator = &quot;with*&quot;)
+@Value.Immutable
+@JsonTypeName(&quot;AccessControlListModifications&quot;)
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonSerialize(as = ImmutableAccessControlListModifications.class)
+@JsonDeserialize(as = ImmutableAccessControlListModifications.class)
+public interface AccessControlListModifications {
+
+  /**
+   * Creates new builder.
+   *
+   * @return the access control list modifications builder
+   */
+  static ImmutableAccessControlListModifications.Builder builder() {
+<span class="fc" id="L60">    return ImmutableAccessControlListModifications.builder();</span>
+  }
+
+  /**
+   * Get modifications.
+   *
+   * @return the modifications
+   */
+  @Schema(description = &quot;The access control entry modifications.&quot;)
+  @Value.Default
+  default Collection&lt;AccessControlEntryModifications&gt; getModifications() {
+<span class="fc" id="L71">    return List.of();</span>
+  }
+
+  /**
+   * Gets modifications distinct.
+   *
+   * @return the modifications distinct
+   */
+  @Schema(hidden = true)
+  @JsonIgnore
+  @Value.Derived
+  default Collection&lt;AccessControlEntryModifications&gt; getModificationsDistinct() {
+<span class="fc" id="L83">    return getModifications()</span>
+<span class="fc" id="L84">        .stream()</span>
+<span class="fc" id="L85">        .collect(Collectors.toMap(</span>
+            AccessControlEntryModifications::getPermission,
+<span class="fc" id="L87">            mod -&gt; mod,</span>
+<span class="fc" id="L88">            (first, second) -&gt; AccessControlEntryModifications.builder()</span>
+<span class="fc" id="L89">                .from(first)</span>
+<span class="pc bpc" id="L90" title="2 of 4 branches missed.">                .guest(first.isGuest() &amp;&amp; second.isGuest())</span>
+<span class="fc" id="L91">                .addUsers(Stream</span>
+<span class="fc" id="L92">                    .concat(first.getAddUsers().stream(), second.getAddUsers().stream())</span>
+<span class="fc" id="L93">                    .collect(Collectors.toSet()))</span>
+<span class="fc" id="L94">                .removeUsers(Stream</span>
+<span class="fc" id="L95">                    .concat(first.getRemoveUsers().stream(), second.getRemoveUsers().stream())</span>
+<span class="fc" id="L96">                    .collect(Collectors.toSet()))</span>
+<span class="fc" id="L97">                .addAuthorities(Stream</span>
+<span class="fc" id="L98">                    .concat(first.getAddAuthorities().stream(), second.getAddAuthorities().stream())</span>
+<span class="fc" id="L99">                    .collect(Collectors.toSet()))</span>
+<span class="fc" id="L100">                .removeAuthorities(Stream</span>
+<span class="fc" id="L101">                    .concat(first.getRemoveAuthorities().stream(),</span>
+<span class="fc" id="L102">                        second.getRemoveAuthorities().stream())</span>
+<span class="fc" id="L103">                    .collect(Collectors.toSet()))</span>
+<span class="fc" id="L104">                .build()))</span>
+<span class="fc" id="L105">        .values();</span>
+  }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

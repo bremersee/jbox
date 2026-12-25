@@ -1,0 +1,16 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+Acl,org.bremersee.acl.mapper.jackson,AclModule,5,90,1,1,2,19,1,5,0,5
+Acl,org.bremersee.acl.mapper.jackson,AclSerializer,0,22,0,0,0,7,0,3,0,3
+Acl,org.bremersee.acl.mapper.jackson,AclDeserializer,0,24,0,0,0,7,0,3,0,3
+Acl,org.bremersee.acl.mapper,DefaultAclMapper,3,61,1,5,0,21,1,6,0,4
+Acl,org.bremersee.acl.mapper,AbstractAclMapper,0,95,0,8,0,25,0,8,0,4
+Acl,org.bremersee.acl,Acl.AclBuilder,16,476,14,22,0,94,19,56,5,52
+Acl,org.bremersee.acl,AccessEvaluation,0,22,0,2,0,4,0,3,0,2
+Acl,org.bremersee.acl,AclImpl,3,47,2,2,1,9,3,5,1,5
+Acl,org.bremersee.acl,AccessEvaluator,1,38,2,4,0,6,2,5,0,4
+Acl,org.bremersee.acl,AccessEvaluatorImpl,4,77,3,13,2,21,3,8,0,3
+Acl,org.bremersee.acl,PermissionConstants,0,7,0,0,0,1,0,1,0,1
+Acl,org.bremersee.acl,Ace,0,7,0,0,0,2,0,2,0,2
+Acl,org.bremersee.acl,Ace.AceBuilder,4,154,10,12,0,36,10,13,0,12
+Acl,org.bremersee.acl,Acl,0,31,0,2,0,7,0,4,0,3
+Acl,org.bremersee.acl,AceImpl,0,23,0,0,0,8,0,4,0,4

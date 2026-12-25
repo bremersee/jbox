@@ -1,0 +1,795 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthenticationProperties.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Spring Integration Boot Autoconfiguration</a> &gt; <a href="index.source.html" class="el_package">org.bremersee.spring.boot.autoconfigure.security.authentication</a> &gt; <span class="el_source">AuthenticationProperties.java</span></div><h1>AuthenticationProperties.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2024-2026 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.bremersee.spring.boot.autoconfigure.security.authentication;
+
+import static java.util.Objects.nonNull;
+import static java.util.Objects.requireNonNullElseGet;
+import static org.springframework.util.ObjectUtils.isEmpty;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.security.Principal;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+import lombok.ToString.Exclude;
+import org.bremersee.spring.security.core.NormalizedAuthenticationSettings;
+import org.bremersee.spring.security.core.NormalizedPrincipalDetails;
+import org.bremersee.spring.security.core.NormalizedUserDetails;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+/**
+ * The authentication properties.
+ *
+ * @author Christian Bremer
+ */
+@ConfigurationProperties(prefix = &quot;bremersee.authentication&quot;)
+@Data
+public class AuthenticationProperties {
+
+  /**
+   * The group prefix.
+   */
+<span class="fc" id="L59">  private String groupPrefix = NormalizedAuthenticationSettings.DEFAULT_GROUP_PREFIX;</span>
+
+  /**
+   * The role prefix.
+   */
+<span class="fc" id="L64">  private String rolePrefix = NormalizedAuthenticationSettings.DEFAULT_ROLE_PREFIX;</span>
+
+  /**
+   * The scope prefix.
+   */
+<span class="fc" id="L69">  private String scopePrefix = NormalizedAuthenticationSettings.DEFAULT_SCOPE_PREFIX;</span>
+
+  /**
+   * The remember-me properties.
+   */
+<span class="fc" id="L74">  private RememberMeProperties rememberMe = new RememberMeProperties();</span>
+
+  /**
+   * The jwt converter properties.
+   */
+<span class="fc" id="L79">  private JwtConverterProperties jwtConverter = new JwtConverterProperties();</span>
+
+  /**
+   * The ldaptive properties.
+   */
+<span class="fc" id="L84">  private LdaptiveProperties ldaptive = new LdaptiveProperties();</span>
+
+  /**
+   * The actuator properties.
+   */
+<span class="fc" id="L89">  private ActuatorProperties actuator = new ActuatorProperties();</span>
+
+  /**
+   * The in-memory properties.
+   */
+<span class="fc" id="L94">  private InMemoryProperties inMemory = new InMemoryProperties();</span>
+
+  /**
+   * Instantiates new authentication properties.
+   */
+  public AuthenticationProperties() {
+<span class="fc" id="L100">    super();</span>
+<span class="fc" id="L101">  }</span>
+
+  /**
+   * To normalized authentication settings.
+   *
+   * @return the normalized authentication settings
+   */
+  public NormalizedAuthenticationSettings toNormalizedAuthenticationSettings() {
+<span class="fc" id="L109">    return NormalizedAuthenticationSettings.builder()</span>
+<span class="fc" id="L110">        .groupPrefix(getGroupPrefix())</span>
+<span class="fc" id="L111">        .rolePrefix(getRolePrefix())</span>
+<span class="fc" id="L112">        .scopePrefix(getScopePrefix())</span>
+<span class="fc" id="L113">        .build();</span>
+  }
+
+  /**
+   * The remember-me properties.
+   *
+   * @author Christian Bremer
+   */
+  @Data
+  public static class RememberMeProperties {
+
+    /**
+     * The key.
+     */
+    @Exclude
+    private String key;
+
+    /**
+     * Specifies whether remember-me is always activated.
+     */
+    private Boolean alwaysRemember;
+
+    /**
+     * The cookie name.
+     */
+    private String cookieName;
+
+    /**
+     * The cookie domain.
+     */
+    private String cookieDomain;
+
+    /**
+     * Specifies whether to use secure cookie.
+     */
+    private Boolean useSecureCookie;
+
+    /**
+     * The parameter name (default remember-me).
+     */
+    private String parameterName;
+
+    /**
+     * The token validity in seconds (default two weeks).
+     */
+    private Integer tokenValiditySeconds;
+
+    /**
+     * Instantiates new remember-me properties.
+     */
+    public RememberMeProperties() {
+<span class="fc" id="L164">      super();</span>
+<span class="fc" id="L165">    }</span>
+  }
+
+  /**
+   * The jwt converter properties.
+   *
+   * @author Christian Bremer
+   */
+  @Data
+  public static class JwtConverterProperties {
+
+    /**
+     * The json path to the username.
+     */
+<span class="fc" id="L179">    private String nameJsonPath = &quot;$.sub&quot;;</span>
+
+    /**
+     * The json path to the username.
+     */
+<span class="fc" id="L184">    private String preferredNameJsonPath = &quot;$.preferred_username&quot;;</span>
+
+    /**
+     * The json path to the first name.
+     */
+<span class="fc" id="L189">    private String firstNameJsonPath = &quot;$.given_name&quot;;</span>
+
+    /**
+     * The json path to the last name.
+     */
+<span class="fc" id="L194">    private String lastNameJsonPath = &quot;$.family_name&quot;;</span>
+
+    /**
+     * The json path to the email.
+     */
+<span class="fc" id="L199">    private String emailJsonPath = &quot;$.email&quot;;</span>
+
+    /**
+     * The json path to the groups.
+     */
+<span class="fc" id="L204">    private String groupsJsonPath = &quot;$.memberships&quot;;</span>
+
+    /**
+     * Specifies whether the groups are represented as a json array or as a list separated by
+     * {@link #getGroupsValueSeparator()}.
+     */
+<span class="fc" id="L210">    private boolean groupsValueList = true;</span>
+
+    /**
+     * The groups separator to use if {@link #isGroupsValueList()} is set to {@code false}.
+     */
+<span class="fc" id="L215">    private String groupsValueSeparator = &quot; &quot;;</span>
+
+    /**
+     * The group mapping.
+     */
+<span class="fc" id="L220">    private GrantedAuthorityMapping groupMapping = new GrantedAuthorityMapping();</span>
+
+    /**
+     * The json path to the roles.
+     */
+<span class="fc" id="L225">    private String rolesJsonPath = &quot;$.realm_access.roles&quot;;</span>
+
+    /**
+     * Specifies whether the roles are represented as a json array or as a list separated by
+     * {@link #getRolesValueSeparator()}.
+     */
+<span class="fc" id="L231">    private boolean rolesValueList = true;</span>
+
+    /**
+     * The roles separator to use if {@link #isRolesValueList()} is set to {@code false}.
+     */
+<span class="fc" id="L236">    private String rolesValueSeparator = &quot; &quot;;</span>
+
+    /**
+     * The role mapping.
+     */
+<span class="fc" id="L241">    private GrantedAuthorityMapping roleMapping = new GrantedAuthorityMapping();</span>
+
+    /**
+     * The json path to the scopes.
+     */
+<span class="fc" id="L246">    private String scopesJsonPath = &quot;$.scope&quot;;</span>
+
+    /**
+     * Specifies whether the scopes are represented as a json array or as a list separated by
+     * {@link #getScopesValueSeparator()}.
+     */
+<span class="fc" id="L252">    private boolean scopesValueList = false;</span>
+
+    /**
+     * The scopes separator to use if {@link #isScopesValueList()} is set to {@code false}.
+     */
+<span class="fc" id="L257">    private String scopesValueSeparator = &quot; &quot;;</span>
+
+    /**
+     * The scope mapping.
+     */
+<span class="fc" id="L262">    private GrantedAuthorityMapping scopeMapping = new GrantedAuthorityMapping();</span>
+
+    /**
+     * Instantiates new jwt converter properties.
+     */
+    public JwtConverterProperties() {
+<span class="fc" id="L268">      super();</span>
+<span class="fc" id="L269">    }</span>
+
+  }
+
+  /**
+   * The ldaptive properties.
+   *
+   * @author Christian Bremer
+   */
+  @Data
+  public static class LdaptiveProperties {
+
+    /**
+     * The ldap template with default configuration properties.
+     */
+<span class="fc" id="L284">    private Template template = Template.ACTIVE_DIRECTORY;</span>
+
+    /**
+     * The user base dn (like 'ou=people,dc=example,dc=org'). This value is always required.
+     */
+    private String userBaseDn;
+
+    /**
+     * A list with refused usernames.
+     */
+    private List&lt;String&gt; refusedUsernames;
+
+    /**
+     * The object class of the user (like 'inetOrgPerson'). The selected template contains a
+     * default.
+     */
+    private String userObjectClass;
+
+    /**
+     * The username attribute of the user (like 'uid' or 'sAMAccountName'). The selected template
+     * contains a default.
+     */
+    private String usernameAttribute;
+
+    /**
+     * The password attribute of the user (like 'userPassword'). If it is empty, a simple user bind
+     * will be done with the credentials of the user for authentication. If it is present, the
+     * connection to the ldap server must be done by a 'global' user and a password encoder that
+     * fits your requirements must be present. The default password encoder only supports SHA, that
+     * is insecure.
+     */
+    private String passwordAttribute;
+
+    /**
+     * The password last set attribute (like 'pwdLastSet') can be used to activate the remember-me
+     * functionality.
+     */
+    private String passwordLastSetAttribute;
+
+    /**
+     * The filter to find the user. If it is empty, it will be generated from 'userObjectClass' and
+     * 'usernameAttribute' like this '(&amp;(objectClass=inetOrgPerson)(uid={0}))'.
+     */
+    private String userFindOneFilter;
+
+    /**
+     * The scope to find a user. Default is 'one level'.
+     */
+    private SearchScope userFindOneSearchScope;
+
+    /**
+     * The first name attribute of the user. Default is 'givenName'.
+     */
+    protected String firstNameAttribute;
+
+    /**
+     * The last name attribute of the user. Default is 'sn'.
+     */
+    protected String lastNameAttribute;
+
+    /**
+     * The email attribute of the user. Default is 'mail';
+     */
+    private String emailAttribute;
+
+    /**
+     * The account control evaluator.
+     */
+    private AccountControlEvaluatorProperty accountControlEvaluator;
+
+    /**
+     * The group fetch strategy.
+     */
+    private GroupFetchStrategy groupFetchStrategy;
+
+    /**
+     * The member attribute.
+     */
+    private String memberAttribute;
+
+    /**
+     * The group base dn (like 'ou=groups,dc=example,dc=org'). It's only required, if
+     * {@code groupFetchStrategy} is set to {@code GROUP_CONTAINS_USERS}.
+     */
+    private String groupBaseDn;
+
+    /**
+     * The group search scope. It's only required, if {@code groupFetchStrategy} is set to
+     * {@code GROUP_CONTAINS_USERS},
+     */
+    private SearchScope groupSearchScope;
+
+    /**
+     * The group object class. It's only required, if {@code groupFetchStrategy} is set to
+     * {@code GROUP_CONTAINS_USERS}
+     */
+    private String groupObjectClass;
+
+    /**
+     * The group id attribute. It's only required, if {@code groupFetchStrategy} is set to
+     * {@code GROUP_CONTAINS_USERS}
+     */
+    private String groupIdAttribute;
+
+    /**
+     * The group member attribute. It's only required, if {@code groupFetchStrategy} is set to
+     * {@code GROUP_CONTAINS_USERS}
+     */
+    private String groupMemberAttribute;
+
+    /**
+     * The group member format. It's only required, if {@code groupFetchStrategy} is set to
+     * {@code GROUP_CONTAINS_USERS}
+     */
+    private String groupMemberFormat;
+
+    /**
+     * The role mapping.
+     */
+<span class="fc" id="L403">    private GrantedAuthorityMapping roleMapping = new GrantedAuthorityMapping();</span>
+
+    /**
+     * Instantiates new ldaptive properties.
+     */
+    public LdaptiveProperties() {
+<span class="fc" id="L409">      super();</span>
+<span class="fc" id="L410">    }</span>
+
+    /**
+     * The search scope.
+     */
+<span class="nc" id="L415">    public enum SearchScope {</span>
+
+      /**
+       * Base object search.
+       */
+<span class="nc" id="L420">      OBJECT,</span>
+
+      /**
+       * Single level search.
+       */
+<span class="nc" id="L425">      ONELEVEL,</span>
+
+      /**
+       * Whole subtree search.
+       */
+<span class="nc" id="L430">      SUBTREE,</span>
+
+      /**
+       * Subordinate subtree search. See draft-sermersheim-ldap-subordinate-scope.
+       */
+<span class="nc" id="L435">      SUBORDINATE</span>
+    }
+
+    /**
+     * The account control evaluator property.
+     *
+     * @author Christian Bremer
+     */
+<span class="nc" id="L443">    public enum AccountControlEvaluatorProperty {</span>
+
+      /**
+       * The None.
+       */
+<span class="nc" id="L448">      NONE,</span>
+
+      /**
+       * The Active directory.
+       */
+<span class="nc" id="L453">      ACTIVE_DIRECTORY</span>
+    }
+
+    /**
+     * The group fetch strategy.
+     *
+     * @author Christian Bremer
+     */
+<span class="nc" id="L461">    public enum GroupFetchStrategy {</span>
+
+      /**
+       * Groups will not be fetched.
+       */
+<span class="nc" id="L466">      NONE,</span>
+
+      /**
+       * User contains groups group-fetch strategy.
+       */
+<span class="nc" id="L471">      USER_CONTAINS_GROUPS,</span>
+
+      /**
+       * Group contains users group-fetch strategy.
+       */
+<span class="nc" id="L476">      GROUP_CONTAINS_USERS</span>
+    }
+
+    /**
+     * The templates for ldap authentication.
+     *
+     * @author Christian Bremer
+     */
+<span class="fc" id="L484">    public enum Template {</span>
+
+      /**
+       * Active directory template.
+       */
+<span class="fc" id="L489">      ACTIVE_DIRECTORY,</span>
+
+      /**
+       * Open ldap template.
+       */
+<span class="fc" id="L494">      OPEN_LDAP,</span>
+
+      /**
+       * User contains groups template.
+       */
+<span class="fc" id="L499">      USER_CONTAINS_GROUPS,</span>
+
+      /**
+       * Group contains users template.
+       */
+<span class="fc" id="L504">      GROUP_CONTAINS_USERS</span>
+    }
+  }
+
+  /**
+   * The granted authority mapping.
+   *
+   * @author Christian Bremer
+   */
+  @Data
+  public static class GrantedAuthorityMapping {
+
+    /**
+     * The default authorities.
+     */
+<span class="fc" id="L519">    private List&lt;String&gt; defaultAuthorities = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * The authority mappings.
+     */
+<span class="fc" id="L524">    private List&lt;SimpleMapping&gt; authorityMapping = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * The authority case transformation.
+     */
+    private CaseTransformation caseTransformation;
+
+    /**
+     * The string replacements for authorities.
+     */
+    private List&lt;StringReplacement&gt; authorityStringReplacements;
+
+    /**
+     * Instantiates a new granted authority mapping.
+     */
+    public GrantedAuthorityMapping() {
+<span class="fc" id="L540">      super();</span>
+<span class="fc" id="L541">    }</span>
+
+    /**
+     * Returns a map that contains the original name as key and the replacement as value.
+     *
+     * @return the map
+     */
+    public Map&lt;String, String&gt; toAuthorityMappings() {
+<span class="fc" id="L549">      return Stream.ofNullable(getAuthorityMapping())</span>
+<span class="fc" id="L550">          .flatMap(Collection::stream)</span>
+<span class="fc" id="L551">          .collect(Collectors.toMap(</span>
+              SimpleMapping::getSource,
+              SimpleMapping::getTarget,
+<span class="nc" id="L554">              (first, second) -&gt; first,</span>
+              LinkedHashMap::new));
+    }
+
+    /**
+     * Returns a map that contains the regex as key and the replacement as value.
+     *
+     * @return the map
+     */
+    public Map&lt;String, String&gt; toStringReplacements() {
+<span class="fc" id="L564">      return Stream.ofNullable(getAuthorityStringReplacements())</span>
+<span class="fc" id="L565">          .flatMap(Collection::stream)</span>
+<span class="fc" id="L566">          .collect(Collectors.toMap(</span>
+              StringReplacement::getRegex,
+              StringReplacement::getReplacement,
+<span class="nc" id="L569">              (first, second) -&gt; first,</span>
+              LinkedHashMap::new));
+    }
+
+  }
+
+  /**
+   * The simple mapping.
+   *
+   * @author Christian Bremer
+   */
+  @Data
+  public static class SimpleMapping {
+
+    private String source;
+
+    private String target;
+
+    /**
+     * Instantiates a new simple mapping.
+     */
+    public SimpleMapping() {
+<span class="nc" id="L591">      super();</span>
+<span class="nc" id="L592">    }</span>
+  }
+
+  /**
+   * The case transformation.
+   *
+   * @author Christian Bremer
+   */
+<span class="nc" id="L600">  public enum CaseTransformation {</span>
+
+    /**
+     * None case transformation.
+     */
+<span class="nc" id="L605">    NONE,</span>
+
+    /**
+     * To upper case transformation.
+     */
+<span class="nc" id="L610">    TO_UPPER_CASE,</span>
+
+    /**
+     * To lower case transformation.
+     */
+<span class="nc" id="L615">    TO_LOWER_CASE</span>
+  }
+
+  /**
+   * The string replacement.
+   *
+   * @author Christian Bremer
+   */
+  @Data
+  public static class StringReplacement {
+
+    /**
+     * The regular expression to which the string is to be matched. '{@code [- ]}' for example would
+     * replace every '-' and every space.
+     */
+    private String regex;
+
+    /**
+     * The string to be substituted for each match.
+     */
+    private String replacement;
+
+    /**
+     * Instantiates a new string replacement.
+     */
+    public StringReplacement() {
+<span class="nc" id="L641">      super();</span>
+<span class="nc" id="L642">    }</span>
+  }
+
+  /**
+   * The actuator properties.
+   *
+   * @author Christian Bremer
+   */
+  @Data
+  public static class ActuatorProperties {
+
+<span class="fc" id="L653">    private List&lt;String&gt; readRoles = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L655">    private List&lt;String&gt; writeRoles = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * Instantiates actuator properties.
+     */
+    public ActuatorProperties() {
+<span class="fc" id="L661">      super();</span>
+<span class="fc" id="L662">    }</span>
+
+    /**
+     * Gets read roles.
+     *
+     * @return the read roles
+     */
+    public List&lt;String&gt; getReadRoles() {
+<span class="nc bnc" id="L670" title="All 2 branches missed.">      if (isEmpty(readRoles)) {</span>
+<span class="nc" id="L671">        return List.of(&quot;ROLE_ADMIN&quot;, &quot;ROLE_ACTUATOR&quot;, &quot;ROLE_ACTUATOR_ADMIN&quot;);</span>
+      }
+<span class="nc" id="L673">      return readRoles;</span>
+    }
+
+    /**
+     * Gets write roles.
+     *
+     * @return the write roles
+     */
+    public List&lt;String&gt; getWriteRoles() {
+<span class="nc bnc" id="L682" title="All 2 branches missed.">      if (isEmpty(writeRoles)) {</span>
+<span class="nc" id="L683">        return List.of(&quot;ROLE_ADMIN&quot;, &quot;ROLE_ACTUATOR_ADMIN&quot;);</span>
+      }
+<span class="nc" id="L685">      return writeRoles;</span>
+    }
+  }
+
+  /**
+   * The in-memory properties.
+   *
+   * @author Christian Bremer
+   */
+  @Data
+  public static class InMemoryProperties {
+
+    /**
+     * Specifies whether an in-memory user details service should be created or not. Default is
+     * {@code false}.
+     */
+    private boolean enabled;
+
+    /**
+     * The users.
+     */
+<span class="fc" id="L706">    private List&lt;SimpleUser&gt; users = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * Instantiates new in-memory properties.
+     */
+    public InMemoryProperties() {
+<span class="fc" id="L712">      super();</span>
+<span class="fc" id="L713">    }</span>
+
+    /**
+     * Build user details.
+     *
+     * @param passwordEncoder the password encoder
+     * @return the list
+     */
+    public List&lt;NormalizedPrincipalDetails&gt; buildUserDetails(PasswordEncoder passwordEncoder) {
+<span class="fc" id="L722">      PasswordEncoder encoder = requireNonNullElseGet(</span>
+          passwordEncoder,
+          PasswordEncoderFactories::createDelegatingPasswordEncoder);
+<span class="fc" id="L725">      return getUsers().stream()</span>
+<span class="fc" id="L726">          .map(user -&gt; NormalizedUserDetails.builder()</span>
+<span class="fc" id="L727">              .username(user.getName())</span>
+<span class="pc bpc" id="L728" title="1 of 2 branches missed.">              .password(nonNull(user.getPassword()) ? encoder.encode(user.getPassword()) : null)</span>
+<span class="fc" id="L729">              .firstName(user.getFirstName())</span>
+<span class="fc" id="L730">              .lastName(user.getLastName())</span>
+<span class="fc" id="L731">              .email(user.getEmail())</span>
+<span class="fc" id="L732">              .authorities(user.getAuthorities().stream()</span>
+<span class="pc bpc" id="L733" title="1 of 2 branches missed.">                  .filter(auth -&gt; !isEmpty(auth))</span>
+<span class="fc" id="L734">                  .map(SimpleGrantedAuthority::new)</span>
+<span class="fc" id="L735">                  .toList())</span>
+<span class="fc" id="L736">              .build())</span>
+<span class="fc" id="L737">          .map(NormalizedPrincipalDetails.class::cast)</span>
+<span class="fc" id="L738">          .toList();</span>
+    }
+  }
+
+  /**
+   * The simple user.
+   *
+   * @author Christian Bremer
+   */
+  @Getter
+  @Setter
+  @ToString(exclude = &quot;password&quot;)
+  @EqualsAndHashCode(exclude = &quot;password&quot;)
+  public static class SimpleUser implements Serializable, Principal {
+
+    @Serial
+    private static final long serialVersionUID = -1393400622632455935L;
+
+    /**
+     * The username.
+     */
+    private String name;
+
+    /**
+     * The password.
+     */
+    private String password;
+
+    /**
+     * The first name (optional).
+     */
+    private String firstName;
+
+    /**
+     * The last name (optional).
+     */
+    private String lastName;
+
+    /**
+     * The email (optional).
+     */
+    private String email;
+
+    /**
+     * The granted authorities.
+     */
+<span class="fc" id="L784">    private List&lt;String&gt; authorities = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * Instantiates a new simple user.
+     */
+    public SimpleUser() {
+<span class="fc" id="L790">      super();</span>
+<span class="fc" id="L791">    }</span>
+  }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

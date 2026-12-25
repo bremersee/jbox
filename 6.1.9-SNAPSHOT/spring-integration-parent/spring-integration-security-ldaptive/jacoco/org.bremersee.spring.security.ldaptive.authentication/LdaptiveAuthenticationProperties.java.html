@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LdaptiveAuthenticationProperties.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Spring Integration Security Ldaptive</a> &gt; <a href="index.source.html" class="el_package">org.bremersee.spring.security.ldaptive.authentication</a> &gt; <span class="el_source">LdaptiveAuthenticationProperties.java</span></div><h1>LdaptiveAuthenticationProperties.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2014 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.bremersee.spring.security.ldaptive.authentication;
+
+import static org.springframework.util.ObjectUtils.isEmpty;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import lombok.Data;
+import org.bremersee.spring.security.core.mapping.CaseTransformation;
+import org.ldaptive.SearchScope;
+
+/**
+ * The ldaptive authentication properties.
+ *
+ * @author Christian Bremer
+ */
+@Data
+public class LdaptiveAuthenticationProperties implements Serializable {
+
+  @Serial
+  private static final long serialVersionUID = 1L;
+
+  /**
+   * The user base dn (like 'ou=people,dc=example,dc=org'). This value is always required.
+   */
+  protected String userBaseDn;
+
+  /**
+   * A list with refused usernames.
+   */
+  protected List&lt;String&gt; refusedUsernames;
+
+  /**
+   * The object class of the user (like 'inetOrgPerson'). The selected template contains a default.
+   */
+  protected String userObjectClass;
+
+  /**
+   * The username attribute of the user (like 'uid' or 'sAMAccountName'). The selected template
+   * contains a default.
+   */
+  protected String usernameAttribute;
+
+  /**
+   * The password attribute of the user (like 'userPassword'). If it is empty, a simple user bind
+   * will be done with the credentials of the user for authentication. If it is present, the
+   * connection to the ldap server must be done by a 'global' user and a password encoder that fits
+   * your requirements must be present. The default password encoder only supports SHA, that is
+   * insecure.
+   */
+  protected String passwordAttribute;
+
+  /**
+   * The password last set attribute (like 'pwdLastSet') can be used to activate the remember-me
+   * functionality.
+   */
+  protected String passwordLastSetAttribute;
+
+  /**
+   * The filter to find the user. If it is empty, it will be generated from {@code userObjectClass}
+   * and {@code usernameAttribute} like this {@code (&amp;(objectClass=inetOrgPerson)(uid={0}))}.
+   */
+  protected String userFindOneFilter;
+
+  /**
+   * The scope to find a user. Default is 'one level'.
+   */
+  protected SearchScope userFindOneSearchScope;
+
+  /**
+   * The first name attribute of the user. Default is 'givenName'.
+   */
+  protected String firstNameAttribute;
+
+  /**
+   * The last name attribute of the user. Default is 'sn'.
+   */
+  protected String lastNameAttribute;
+
+  /**
+   * The email attribute of the user. Default is 'mail';
+   */
+  protected String emailAttribute;
+
+  /**
+   * The account control evaluator.
+   */
+  protected AccountControlEvaluatorProperty accountControlEvaluator;
+
+  /**
+   * The group fetch strategy.
+   */
+  protected GroupFetchStrategy groupFetchStrategy;
+
+  /**
+   * The member attribute.
+   */
+  protected String memberAttribute;
+
+  /**
+   * The group base dn (like 'ou=groups,dc=example,dc=org'). It's only required, if
+   * {@code groupFetchStrategy} is set to {@code GROUP_CONTAINS_USERS}.
+   */
+  protected String groupBaseDn;
+
+  /**
+   * The group search scope. It's only required, if {@code groupFetchStrategy} is set to
+   * {@code GROUP_CONTAINS_USERS},
+   */
+  protected SearchScope groupSearchScope;
+
+  /**
+   * The group object class. It's only required, if {@code groupFetchStrategy} is set to
+   * {@code GROUP_CONTAINS_USERS}
+   */
+  protected String groupObjectClass;
+
+  /**
+   * The group id attribute. It's only required, if {@code groupFetchStrategy} is set to
+   * {@code GROUP_CONTAINS_USERS}
+   */
+  protected String groupIdAttribute;
+
+  /**
+   * The group member attribute. It's only required, if {@code groupFetchStrategy} is set to
+   * {@code GROUP_CONTAINS_USERS}
+   */
+  protected String groupMemberAttribute;
+
+  /**
+   * The group member format. It's only required, if {@code groupFetchStrategy} is set to
+   * {@code GROUP_CONTAINS_USERS}
+   */
+  protected String groupMemberFormat;
+
+  /**
+   * The role mapping.
+   */
+  protected GrantedAuthorityMapping roleMapping;
+
+  /**
+   * Instantiates new ldaptive authentication properties.
+   */
+  public LdaptiveAuthenticationProperties() {
+<span class="fc" id="L167">    super();</span>
+<span class="fc" id="L168">  }</span>
+
+  /**
+   * The ldaptive authentication properties with defaults.
+   *
+   * @author Christian Bremer
+   */
+  public static class WithDefaults extends LdaptiveAuthenticationProperties {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * Instantiates a new ldaptive authentication properties with defaults.
+     */
+<span class="fc" id="L183">    public WithDefaults() {</span>
+<span class="fc" id="L184">      refusedUsernames = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L186">      userObjectClass = &quot;inetOrgPerson&quot;;</span>
+<span class="fc" id="L187">      usernameAttribute = &quot;uid&quot;;</span>
+
+<span class="fc" id="L189">      userFindOneSearchScope = SearchScope.ONELEVEL;</span>
+<span class="fc" id="L190">      firstNameAttribute = &quot;givenName&quot;;</span>
+<span class="fc" id="L191">      lastNameAttribute = &quot;sn&quot;;</span>
+<span class="fc" id="L192">      emailAttribute = &quot;mail&quot;;</span>
+<span class="fc" id="L193">      memberAttribute = &quot;memberOf&quot;;</span>
+<span class="fc" id="L194">      accountControlEvaluator = AccountControlEvaluatorProperty.NONE;</span>
+
+<span class="fc" id="L196">      groupFetchStrategy = GroupFetchStrategy.USER_CONTAINS_GROUPS;</span>
+<span class="fc" id="L197">      groupObjectClass = &quot;groupOfUniqueNames&quot;;</span>
+<span class="fc" id="L198">      groupMemberAttribute = &quot;uniqueMember&quot;;</span>
+<span class="fc" id="L199">      groupSearchScope = SearchScope.ONELEVEL;</span>
+<span class="fc" id="L200">      roleMapping = new GrantedAuthorityMapping();</span>
+<span class="fc" id="L201">    }</span>
+
+    /**
+     * Get user find one filter.
+     *
+     * @return the user find one filter
+     */
+    @Override
+    public String getUserFindOneFilter() {
+<span class="pc bpc" id="L210" title="1 of 2 branches missed.">      if (isEmpty(userFindOneFilter)</span>
+<span class="pc bpc" id="L211" title="1 of 2 branches missed.">          &amp;&amp; !isEmpty(getUserObjectClass())</span>
+<span class="pc bpc" id="L212" title="1 of 2 branches missed.">          &amp;&amp; !isEmpty(getUsernameAttribute())) {</span>
+<span class="fc" id="L213">        return String</span>
+<span class="fc" id="L214">            .format(&quot;(&amp;(objectClass=%s)(%s={0}))&quot;, getUserObjectClass(), getUsernameAttribute());</span>
+      }
+<span class="nc" id="L216">      return userFindOneFilter;</span>
+    }
+
+  }
+
+  /**
+   * The group fetch strategy.
+   *
+   * @author Christian Bremer
+   */
+<span class="fc" id="L226">  public enum GroupFetchStrategy {</span>
+
+    /**
+     * Groups will not be fetched.
+     */
+<span class="fc" id="L231">    NONE,</span>
+
+    /**
+     * User contains groups group-fetch strategy.
+     */
+<span class="fc" id="L236">    USER_CONTAINS_GROUPS,</span>
+
+    /**
+     * Group contains users group-fetch strategy.
+     */
+<span class="fc" id="L241">    GROUP_CONTAINS_USERS</span>
+  }
+
+  /**
+   * The granted authority mapping.
+   *
+   * @author Christian Bremer
+   */
+  @Data
+  public static class GrantedAuthorityMapping implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * The default authorities.
+     */
+<span class="fc" id="L258">    private List&lt;String&gt; defaultAuthorities = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * The authority mappings.
+     */
+<span class="fc" id="L263">    private List&lt;SimpleMapping&gt; authorityMapping = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * The authority case transformation.
+     */
+<span class="fc" id="L268">    private CaseTransformation caseTransformation = CaseTransformation.NONE;</span>
+
+    /**
+     * The string replacements for authorities.
+     */
+    private List&lt;StringReplacement&gt; authorityStringReplacements;
+
+    /**
+     * Instantiates a new granted authority mapping.
+     */
+    public GrantedAuthorityMapping() {
+<span class="fc" id="L279">      super();</span>
+<span class="fc" id="L280">    }</span>
+
+    /**
+     * Returns a map that contains the original name as key and the replacement as value.
+     *
+     * @return the map
+     */
+    public Map&lt;String, String&gt; toAuthorityMappings() {
+<span class="nc" id="L288">      return Stream.ofNullable(getAuthorityMapping())</span>
+<span class="nc" id="L289">          .flatMap(Collection::stream)</span>
+<span class="nc" id="L290">          .collect(Collectors.toMap(</span>
+              SimpleMapping::getSource,
+              SimpleMapping::getTarget,
+<span class="nc" id="L293">              (first, second) -&gt; first,</span>
+              LinkedHashMap::new));
+    }
+
+    /**
+     * Returns a map that contains the regex as key and the replacement as value.
+     *
+     * @return the map
+     */
+    public Map&lt;String, String&gt; toStringReplacements() {
+<span class="nc" id="L303">      return Stream.ofNullable(getAuthorityStringReplacements())</span>
+<span class="nc" id="L304">          .flatMap(Collection::stream)</span>
+<span class="nc" id="L305">          .collect(Collectors.toMap(</span>
+              StringReplacement::getRegex,
+              StringReplacement::getReplacement,
+<span class="nc" id="L308">              (first, second) -&gt; first,</span>
+              LinkedHashMap::new));
+    }
+
+  }
+
+  /**
+   * The string replacement.
+   *
+   * @author Christian Bremer
+   */
+  @Data
+  public static class StringReplacement implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * The regular expression to which the string is to be matched. '{@code [- ]}' for example would
+     * replace every '-' and every space.
+     */
+    private String regex;
+
+    /**
+     * The string to be substituted for each match.
+     */
+    private String replacement;
+
+    /**
+     * Instantiates a new string replacement.
+     */
+    public StringReplacement() {
+<span class="nc" id="L340">      super();</span>
+<span class="nc" id="L341">    }</span>
+  }
+
+  /**
+   * The simple mapping.
+   *
+   * @author Christian Bremer
+   */
+  @Data
+  public static class SimpleMapping implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * The value from the ldap (like 'developers').
+     */
+    private String source;
+
+    /**
+     * The value in the spring security context (like 'ROLE_DEVELOPER').
+     */
+    private String target;
+
+    /**
+     * Instantiates a new simple mapping.
+     */
+    public SimpleMapping() {
+<span class="nc" id="L369">      super();</span>
+<span class="nc" id="L370">    }</span>
+  }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
