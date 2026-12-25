@@ -110,7 +110,7 @@ public interface Acl {
   }
 
   /**
-   * The al builder.
+   * The acl builder.
    *
    * @author Christian Bremer
    */
