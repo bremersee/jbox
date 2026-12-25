@@ -1,0 +1,2 @@
+org.bremersee.acl.spring.boot.autoconfigure.AclAutoConfiguration
+org.bremersee.acl.spring.boot.autoconfigure.AclJacksonJsonMapperBuilderCustomizer

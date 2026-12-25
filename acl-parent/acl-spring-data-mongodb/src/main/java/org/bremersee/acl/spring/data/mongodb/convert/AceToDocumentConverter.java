@@ -43,8 +43,7 @@ public class AceToDocumentConverter implements Converter<Ace, Document> {
     Document target = new Document();
     target.put(Ace.GUEST, source.isGuest());
     target.put(Ace.USERS, source.getUsers());
-    target.put(Ace.ROLES, source.getRoles());
-    target.put(Ace.GROUPS, source.getGroups());
+    target.put(Ace.AUTHORITIES, source.getAuthorities());
     return target;
   }
 

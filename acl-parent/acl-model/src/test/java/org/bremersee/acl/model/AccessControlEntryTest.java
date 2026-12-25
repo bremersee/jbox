@@ -46,9 +46,7 @@ class AccessControlEntryTest {
         .isFalse();
     softly.assertThat(actual.getUsers())
         .isEqualTo(List.of());
-    softly.assertThat(actual.getRoles())
-        .isEqualTo(List.of());
-    softly.assertThat(actual.getGroups())
+    softly.assertThat(actual.getAuthorities())
         .isEqualTo(List.of());
   }
 

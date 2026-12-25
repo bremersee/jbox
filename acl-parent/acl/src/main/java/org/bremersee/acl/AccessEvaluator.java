@@ -1,5 +1,5 @@
 /*
-* Copyright 2019-2026 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,10 +16,8 @@
 
 package org.bremersee.acl;
 
-import static java.util.Objects.isNull;
-import static org.bremersee.acl.AclUserContext.ANONYMOUS;
-
 import java.util.Collection;
+import org.springframework.security.core.Authentication;
 
 /**
  * The access evaluator.
@@ -35,88 +33,40 @@ public interface AccessEvaluator {
    * @return the access evaluator
    */
   static AccessEvaluator of(Acl acl) {
-    return new Impl(acl);
+    return new AccessEvaluatorImpl(acl);
   }
 
   /**
-   * Determines whether the given user with the given roles and groups has the specified
-   * permission.
+   * Determines whether the given user with the given authorities has the specified permission.
    *
-   * @param userContext the user context
+   * @param authentication the authentication
    * @param permission the permission
    * @return {@code true} if the user has the permission, otherwise {@code false}
    */
   boolean hasPermission(
-      AclUserContext userContext,
+      Authentication authentication,
       String permission);
 
   /**
-   * Determines whether the given user with the given roles and groups has the specified permissions
+   * Determines whether the given user with the given authorities has the specified permissions
    * according to the given access evaluation type.
    *
-   * @param userContext the user context
+   * @param authentication the authentication
    * @param accessEvaluation the access evaluation type
    * @param permissions the permissions
    * @return {@code true} if the user has the permissions, otherwise {@code false}
    */
   default boolean hasPermissions(
-      AclUserContext userContext,
+      Authentication authentication,
       AccessEvaluation accessEvaluation,
       Collection<String> permissions) {
 
     if (accessEvaluation.isAnyPermission()) {
       return permissions.stream()
-          .anyMatch(permission -> hasPermission(userContext, permission));
+          .anyMatch(permission -> hasPermission(authentication, permission));
     } else {
       return !permissions.isEmpty() && permissions.stream()
-          .allMatch(permission -> hasPermission(userContext, permission));
-    }
-  }
-
-  /**
-   * The default access evaluator implementation.
-   *
-   * @author Christian Bremer
-   */
-  class Impl implements AccessEvaluator {
-
-    private final Acl acl;
-
-    /**
-     * Instantiates a new access evaluator.
-     *
-     * @param acl the acl
-     */
-    private Impl(Acl acl) {
-      this.acl = acl;
-    }
-
-    @Override
-    public boolean hasPermission(
-        AclUserContext userContext,
-        String permission) {
-
-      if (isNull(acl)) {
-        return false;
-      }
-      if (isNull(permission)) {
-        return false;
-      }
-      if (!ANONYMOUS.equals(userContext.getName())
-          && acl.getOwner().equals(userContext.getName())) {
-        return true;
-      }
-      Ace ace = acl.getPermissionMap().getOrDefault(permission, Ace.empty());
-      if (ace.isGuest()) {
-        return true;
-      }
-      if (ace.getUsers().contains(userContext.getName())) {
-        return true;
-      }
-      if (userContext.getRoles().stream().anyMatch(role -> ace.getRoles().contains(role))) {
-        return true;
-      }
-      return userContext.getGroups().stream().anyMatch(group -> ace.getGroups().contains(group));
+          .allMatch(permission -> hasPermission(authentication, permission));
     }
   }
 

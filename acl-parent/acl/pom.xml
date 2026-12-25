@@ -6,7 +6,7 @@
   <parent>
     <groupId>org.bremersee</groupId>
     <artifactId>acl-parent</artifactId>
-    <version>6.1.8</version>
+    <version>6.2.0</version>
   </parent>
 
   <artifactId>acl</artifactId>
@@ -47,6 +47,14 @@
       <groupId>org.bremersee</groupId>
       <artifactId>acl-model</artifactId>
       <version>${jbox.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>tools.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-core</artifactId>
     </dependency>
 
     <dependency>

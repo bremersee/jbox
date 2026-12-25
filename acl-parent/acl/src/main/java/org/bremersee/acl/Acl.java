@@ -1,5 +1,5 @@
 /*
-* Copyright 2019-2026 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,23 +16,19 @@
 
 package org.bremersee.acl;
 
-import static java.util.Collections.unmodifiableSortedMap;
 import static java.util.Objects.nonNull;
-import static org.bremersee.acl.AclUserContext.ANONYMOUS;
 
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.SortedMap;
-import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
-import java.util.stream.Collectors;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import org.bremersee.acl.model.AccessControlListModifications;
+import org.springframework.security.core.Authentication;
 
 /**
  * The access control list.
@@ -65,14 +61,14 @@ public interface Acl {
    *
    * @param owner the owner
    * @param defaultPermissions the default permissions
-   * @param adminRoles the admin roles
+   * @param adminAuthorities the admin authorities
    * @return the acl
    */
   static Acl with(
       String owner,
       Collection<String> defaultPermissions,
-      Collection<String> adminRoles) {
-    return new AclBuilder(owner, defaultPermissions, adminRoles).build();
+      Collection<String> adminAuthorities) {
+    return new AclBuilder(owner, defaultPermissions, adminAuthorities).build();
   }
 
   /**
@@ -95,26 +91,26 @@ public interface Acl {
    * returned, otherwise the modified access control list.
    *
    * @param mods the modifications
-   * @param userContext the user context
+   * @param authentication the authentication
    * @param accessEvaluation the access evaluation
    * @param permissions the permissions
    * @return the optional
    */
   default Optional<Acl> modify(
       AccessControlListModifications mods,
-      AclUserContext userContext,
+      Authentication authentication,
       AccessEvaluation accessEvaluation,
       Collection<String> permissions) {
 
     boolean hasPermission = AccessEvaluator.of(this)
-        .hasPermissions(userContext, accessEvaluation, permissions);
+        .hasPermissions(authentication, accessEvaluation, permissions);
     return hasPermission
         ? Optional.of(builder().from(this).apply(mods).build())
         : Optional.empty();
   }
 
   /**
-   * The al builder.
+   * The acl builder.
    *
    * @author Christian Bremer
    */
@@ -136,11 +132,11 @@ public interface Acl {
     private AclBuilder(
         String owner,
         Collection<String> defaultPermissions,
-        Collection<String> adminRoles) {
+        Collection<String> adminAuthorities) {
 
       owner(owner);
       if (nonNull(defaultPermissions)) {
-        defaultPermissions.forEach(permission -> addRoles(permission, adminRoles));
+        defaultPermissions.forEach(permission -> addAuthorities(permission, adminAuthorities));
       }
     }
 
@@ -340,161 +336,85 @@ public interface Acl {
     }
 
     /**
-     * Add roles.
+     * Add authorities.
      *
-     * @param roles the roles
+     * @param authorities the authorities
      * @return the acl builder
      */
-    public AclBuilder addRoles(Collection<String> roles) {
-      return addRoles(p -> true, roles);
+    public AclBuilder addAuthorities(Collection<String> authorities) {
+      return addAuthorities(p -> true, authorities);
     }
 
     /**
-     * Add roles.
+     * Add authorities.
      *
      * @param permissionFilter the permission filter
-     * @param roles the roles
+     * @param authorities the authorities
      * @return the acl builder
      */
-    public AclBuilder addRoles(Predicate<String> permissionFilter, Collection<String> roles) {
+    public AclBuilder addAuthorities(Predicate<String> permissionFilter,
+        Collection<String> authorities) {
       Predicate<String> filter = nonNull(permissionFilter) ? permissionFilter : p -> true;
       return permissionMap.keySet().stream()
           .filter(filter)
-          .map(permission -> addRoles(permission, roles))
+          .map(permission -> addAuthorities(permission, authorities))
           .reduce((first, second) -> second)
           .orElse(this);
     }
 
     /**
-     * Add roles.
+     * Add authorities.
      *
      * @param permission the permission
-     * @param roles the roles
+     * @param authorities the authorities
      * @return the acl builder
      */
-    public AclBuilder addRoles(String permission, Collection<String> roles) {
-      if (nonNull(roles)) {
-        return doWithAce(permission, ace -> Ace.builder().from(ace).addRoles(roles).build());
+    public AclBuilder addAuthorities(String permission, Collection<String> authorities) {
+      if (nonNull(authorities)) {
+        return doWithAce(permission,
+            ace -> Ace.builder().from(ace).addAuthorities(authorities).build());
       }
       return this;
     }
 
     /**
-     * Remove roles.
+     * Remove authorities.
      *
-     * @param roles the roles
+     * @param authorities the authorities
      * @return the acl builder
      */
-    public AclBuilder removeRoles(Collection<String> roles) {
-      return removeRoles(p -> true, roles);
+    public AclBuilder removeAuthorities(Collection<String> authorities) {
+      return removeAuthorities(p -> true, authorities);
     }
 
     /**
-     * Remove roles.
+     * Remove authorities.
      *
      * @param permissionFilter the permission filter
-     * @param roles the roles
+     * @param authorities the authorities
      * @return the acl builder
      */
-    public AclBuilder removeRoles(Predicate<String> permissionFilter, Collection<String> roles) {
+    public AclBuilder removeAuthorities(Predicate<String> permissionFilter,
+        Collection<String> authorities) {
       Predicate<String> filter = nonNull(permissionFilter) ? permissionFilter : p -> true;
       return permissionMap.keySet().stream()
           .filter(filter)
-          .map(permission -> removeRoles(permission, roles))
+          .map(permission -> removeAuthorities(permission, authorities))
           .reduce((first, second) -> second)
           .orElse(this);
     }
 
     /**
-     * Remove roles.
+     * Remove authorities.
      *
      * @param permission the permission
-     * @param roles the roles
+     * @param authorities the authorities
      * @return the acl builder
      */
-    public AclBuilder removeRoles(String permission, Collection<String> roles) {
-      if (nonNull(roles)) {
-        return doWithAce(permission, ace -> Ace.builder().from(ace).removeRoles(roles).build());
-      }
-      return this;
-    }
-
-    /**
-     * Add groups.
-     *
-     * @param groups the groups
-     * @return the acl builder
-     */
-    public AclBuilder addGroups(Collection<String> groups) {
-      return addGroups(p -> true, groups);
-    }
-
-    /**
-     * Add groups.
-     *
-     * @param permissionFilter the permission filter
-     * @param groups the groups
-     * @return the acl builder
-     */
-    public AclBuilder addGroups(Predicate<String> permissionFilter, Collection<String> groups) {
-      Predicate<String> filter = nonNull(permissionFilter) ? permissionFilter : p -> true;
-      return permissionMap.keySet().stream()
-          .filter(filter)
-          .map(permission -> addGroups(permission, groups))
-          .reduce((first, second) -> second)
-          .orElse(this);
-    }
-
-    /**
-     * Add groups.
-     *
-     * @param permission the permission
-     * @param groups the groups
-     * @return the acl builder
-     */
-    public AclBuilder addGroups(String permission, Collection<String> groups) {
-      if (nonNull(groups)) {
-        return doWithAce(permission, ace -> Ace.builder().from(ace).addGroups(groups).build());
-      }
-      return this;
-    }
-
-    /**
-     * Remove groups.
-     *
-     * @param groups the groups
-     * @return the acl builder
-     */
-    public AclBuilder removeGroups(Collection<String> groups) {
-      return removeGroups(p -> true, groups);
-    }
-
-    /**
-     * Remove groups.
-     *
-     * @param permissionFilter the permission filter
-     * @param groups the groups
-     * @return the acl builder
-     */
-    public AclBuilder removeGroups(Predicate<String> permissionFilter, Collection<String> groups) {
-      Predicate<String> filter = nonNull(permissionFilter) ? permissionFilter : p -> true;
-      return permissionMap.keySet().stream()
-          .filter(filter)
-          .map(permission -> removeGroups(permission, groups))
-          .reduce((first, second) -> second)
-          .orElse(this);
-    }
-
-    /**
-     * Remove groups.
-     *
-     * @param permission the permission
-     * @param groups the groups
-     * @return the acl builder
-     */
-    public AclBuilder removeGroups(String permission, Collection<String> groups) {
-      if (nonNull(groups)) {
-        return doWithAce(permission, ace -> Ace.builder().from(ace).removeGroups(groups).build());
+    public AclBuilder removeAuthorities(String permission, Collection<String> authorities) {
+      if (nonNull(authorities)) {
+        return doWithAce(permission,
+            ace -> Ace.builder().from(ace).removeAuthorities(authorities).build());
       }
       return this;
     }
@@ -511,10 +431,8 @@ public interface Acl {
           guest(aceMods.getPermission(), aceMods.isGuest());
           addUsers(aceMods.getPermission(), aceMods.getAddUsers());
           removeUsers(aceMods.getPermission(), aceMods.getRemoveUsers());
-          addRoles(aceMods.getPermission(), aceMods.getAddRoles());
-          removeRoles(aceMods.getPermission(), aceMods.getRemoveRoles());
-          addGroups(aceMods.getPermission(), aceMods.getAddGroups());
-          removeGroups(aceMods.getPermission(), aceMods.getRemoveGroups());
+          addAuthorities(aceMods.getPermission(), aceMods.getAddAuthorities());
+          removeAuthorities(aceMods.getPermission(), aceMods.getRemoveAuthorities());
         });
       }
       return this;
@@ -528,43 +446,6 @@ public interface Acl {
     public Acl build() {
       return new AclImpl(owner, permissionMap);
     }
-  }
-
-  /**
-   * The acl implementation.
-   *
-   * @author Christian Bremer
-   */
-  @ToString
-  @EqualsAndHashCode
-  @SuppressWarnings("ClassCanBeRecord")
-  class AclImpl implements Acl {
-
-    private final String ownerName;
-
-    private final SortedMap<String, Ace> permissionMap;
-
-    private AclImpl(String owner, Map<String, Ace> permissionMap) {
-      this.ownerName = nonNull(owner) && !owner.isBlank() ? owner : ANONYMOUS;
-      this.permissionMap = unmodifiableSortedMap(permissionMap.entrySet().stream()
-          .filter(entry -> nonNull(entry.getKey()) && !entry.getKey().isBlank())
-          .collect(Collectors.toMap(
-              Entry::getKey,
-              Entry::getValue,
-              (a, b) -> a,
-              () -> new TreeMap<>(String::compareToIgnoreCase))));
-    }
-
-    @Override
-    public String getOwner() {
-      return ownerName;
-    }
-
-    @Override
-    public SortedMap<String, Ace> getPermissionMap() {
-      return permissionMap;
-    }
-
   }
 
 }

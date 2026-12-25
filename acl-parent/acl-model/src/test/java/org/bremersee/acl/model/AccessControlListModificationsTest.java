@@ -56,23 +56,19 @@ class AccessControlListModificationsTest {
         .modifications(List.of(
             AccessControlEntryModifications.builder()
                 .permission("write")
-                .isGuest(true)
+                .guest(true)
                 .addUsers(Set.of("a"))
                 .removeUsers(Set.of("1"))
-                .addRoles(Set.of("a"))
-                .removeRoles(Set.of("1"))
-                .addGroups(Set.of("a"))
-                .removeGroups(Set.of("1"))
+                .addAuthorities(Set.of("a"))
+                .removeAuthorities(Set.of("1"))
                 .build(),
             AccessControlEntryModifications.builder()
                 .permission("write")
-                .isGuest(true)
+                .guest(true)
                 .addUsers(Set.of("b"))
                 .removeUsers(Set.of("2"))
-                .addRoles(Set.of("b"))
-                .removeRoles(Set.of("2"))
-                .addGroups(Set.of("b"))
-                .removeGroups(Set.of("2"))
+                .addAuthorities(Set.of("b"))
+                .removeAuthorities(Set.of("2"))
                 .build()
         ))
         .build();
@@ -82,11 +78,9 @@ class AccessControlListModificationsTest {
         .allMatch(actual -> actual.isGuest()
             && actual.getPermission().equals("write")
             && actual.getAddUsers().containsAll(List.of("a", "b"))
-            && actual.getAddRoles().containsAll(List.of("a", "b"))
-            && actual.getAddGroups().containsAll(List.of("a", "b"))
+            && actual.getAddAuthorities().containsAll(List.of("a", "b"))
             && actual.getRemoveUsers().containsAll(List.of("1", "2"))
-            && actual.getRemoveRoles().containsAll(List.of("1", "2"))
-            && actual.getRemoveGroups().containsAll(List.of("1", "2"))
+            && actual.getRemoveAuthorities().containsAll(List.of("1", "2"))
         );
   }
 }

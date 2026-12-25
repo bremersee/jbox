@@ -20,8 +20,8 @@ import java.util.Collection;
 import java.util.Optional;
 import org.bremersee.acl.AccessEvaluation;
 import org.bremersee.acl.Acl;
-import org.bremersee.acl.AclUserContext;
 import org.bremersee.acl.model.AccessControlListModifications;
+import org.springframework.security.core.Authentication;
 
 /**
  * The example entity repository custom.
@@ -34,14 +34,14 @@ public interface ExampleEntityRepositoryCustom {
    * Find by other content optional.
    *
    * @param otherContent the other content
-   * @param userContext the user context
+   * @param authentication the authentication
    * @param accessEvaluation the access evaluation
    * @param permissions the permissions
    * @return the optional
    */
   Optional<ExampleEntity> findByOtherContent(
       String otherContent,
-      AclUserContext userContext,
+      Authentication authentication,
       AccessEvaluation accessEvaluation,
       Collection<String> permissions);
 
@@ -49,13 +49,13 @@ public interface ExampleEntityRepositoryCustom {
    * Modify acl by other content optional.
    *
    * @param otherContent the other content
-   * @param userContext the user context
+   * @param authentication the authentication
    * @param modifications the modifications
    * @return the optional
    */
   Optional<ExampleEntity> modifyAclByOtherContent(
       String otherContent,
-      AclUserContext userContext,
+      Authentication authentication,
       AccessControlListModifications modifications);
 
   /**
@@ -71,13 +71,13 @@ public interface ExampleEntityRepositoryCustom {
    * Change owner by other content optional.
    *
    * @param otherContent the other content
-   * @param userContext the user context
+   * @param authentication the authentication
    * @param newOwner the new owner
    * @return the optional
    */
   Optional<ExampleEntity> changeOwnerByOtherContent(
       String otherContent,
-      AclUserContext userContext,
+      Authentication authentication,
       String newOwner);
 
 }

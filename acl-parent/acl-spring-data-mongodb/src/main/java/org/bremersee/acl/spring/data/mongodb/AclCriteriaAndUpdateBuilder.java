@@ -28,12 +28,13 @@ import java.util.Set;
 import org.bremersee.acl.AccessEvaluation;
 import org.bremersee.acl.Ace;
 import org.bremersee.acl.Acl;
-import org.bremersee.acl.AclUserContext;
 import org.bremersee.acl.annotation.AclHolder;
 import org.bremersee.acl.model.AccessControlEntryModifications;
 import org.bremersee.acl.model.AccessControlListModifications;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Update;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.util.Assert;
 
 /**
@@ -107,29 +108,17 @@ public class AclCriteriaAndUpdateBuilder {
             mod.getRemoveUsers().toArray(new String[0]));
       }
 
-      // roles
-      if (!mod.getAddRoles().isEmpty()) {
+      // authorities
+      if (!mod.getAddAuthorities().isEmpty()) {
         addAndSetUpdate = addAndSetUpdate
-            .addToSet(path(Acl.ENTRIES, mod.getPermission(), Ace.ROLES))
-            .each((Object[]) mod.getAddRoles().toArray(new String[0]));
+            .addToSet(path(Acl.ENTRIES, mod.getPermission(), Ace.AUTHORITIES))
+            .each((Object[]) mod.getAddAuthorities().toArray(new String[0]));
       }
-      if (!mod.getRemoveRoles().isEmpty()) {
+      if (!mod.getRemoveAuthorities().isEmpty()) {
         isSomethingRemoved = true;
         removeUpdate.pullAll(
-            path(Acl.ENTRIES, mod.getPermission(), Ace.ROLES),
-            mod.getRemoveRoles().toArray(new String[0]));
-      }
-
-      if (!mod.getAddGroups().isEmpty()) {
-        addAndSetUpdate = addAndSetUpdate
-            .addToSet(path(Acl.ENTRIES, mod.getPermission(), Ace.GROUPS))
-            .each((Object[]) mod.getAddGroups().toArray(new String[0]));
-      }
-      if (!mod.getRemoveGroups().isEmpty()) {
-        isSomethingRemoved = true;
-        removeUpdate.pullAll(
-            path(Acl.ENTRIES, mod.getPermission(), Ace.GROUPS),
-            mod.getRemoveGroups().toArray(new String[0]));
+            path(Acl.ENTRIES, mod.getPermission(), Ace.AUTHORITIES),
+            mod.getRemoveAuthorities().toArray(new String[0]));
       }
     }
     return AclModificationUpdate.builder()
@@ -161,70 +150,91 @@ public class AclCriteriaAndUpdateBuilder {
   /**
    * Build update owner criteria.
    *
-   * @param userContext the user context
+   * @param authentication the authentication
    * @return the criteria
    */
-  public Criteria buildUpdateOwnerCriteria(AclUserContext userContext) {
-    Assert.notNull(userContext, "User context must be present.");
-    return Criteria.where(path(Acl.OWNER)).is(userContext.getName());
+  public Criteria buildUpdateOwnerCriteria(Authentication authentication) {
+    Assert.notNull(authentication, "Authentication must be present.");
+    Assert.hasText(authentication.getName(), "Username must be present.");
+    return Criteria.where(path(Acl.OWNER)).is(authentication.getName());
   }
 
   /**
    * Build permission criteria.
    *
-   * @param userContext the user context
+   * @param authentication the authentication
    * @param accessEvaluation the access evaluation
+   * @param withGuest specifies whether guest should be evaluated
    * @param permissions the permissions
    * @return the criteria
    */
-  public Criteria buildPermissionCriteria(
-      AclUserContext userContext,
+  public Optional<Criteria> buildPermissionCriteria(
+      Authentication authentication,
       AccessEvaluation accessEvaluation,
+      boolean withGuest,
       Collection<String> permissions) {
 
-    Assert.notNull(userContext, "User context must be present.");
     Assert.notNull(accessEvaluation, "Access evaluation type must be present.");
     Assert.notEmpty(permissions, "At least one permission must be present.");
-
-    List<Criteria> permissionCriteriaList = Set.copyOf(permissions).stream()
-        .map(permission -> createAccessCriteria(userContext, permission))
-        .toList();
-    Criteria permissionCriteria = accessEvaluation.isAnyPermission()
-        ? new Criteria().orOperator(permissionCriteriaList)
-        : new Criteria().andOperator(permissionCriteriaList);
-    if (userContext.getName().isBlank()) {
-      return permissionCriteria;
+    if (isEmpty(authentication) && !withGuest) {
+      return Optional.empty();
     }
-    Criteria ownerCriteria = Criteria.where(path(Acl.OWNER)).is(userContext.getName());
-    return new Criteria().orOperator(ownerCriteria, permissionCriteria);
+    List<Criteria> criteriaList = Set.copyOf(permissions).stream()
+        .flatMap(permission -> createAccessCriteria(authentication, withGuest, permission).stream())
+        .toList();
+    Criteria permissionCriteria;
+    if (criteriaList.isEmpty()) {
+      permissionCriteria = null;
+    } else if (criteriaList.size() == 1) {
+      permissionCriteria = criteriaList.getFirst();
+    } else {
+      permissionCriteria = accessEvaluation.isAnyPermission()
+          ? new Criteria().orOperator(criteriaList)
+          : new Criteria().andOperator(criteriaList);
+    }
+    if (isEmpty(authentication) || isEmpty(authentication.getName())) {
+      return Optional.ofNullable(permissionCriteria);
+    }
+    Criteria ownerCriteria = Criteria.where(path(Acl.OWNER)).is(authentication.getName());
+    if (isEmpty(permissionCriteria)) {
+      return Optional.of(ownerCriteria);
+    }
+    return Optional.of(new Criteria().orOperator(ownerCriteria, permissionCriteria));
   }
 
-  private Criteria createAccessCriteria(
-      AclUserContext userContext,
+  private Optional<Criteria> createAccessCriteria(
+      Authentication authentication,
+      boolean withGuest,
       String permission) {
 
+    Criteria guestCriteria = Criteria.where(path(Acl.ENTRIES, permission, Ace.GUEST)).is(true);
+    if (isEmpty(authentication)) {
+      return withGuest ? Optional.of(guestCriteria) : Optional.empty();
+    }
     List<Criteria> criteriaList = new ArrayList<>();
-    criteriaList.add(Criteria.where(path(Acl.ENTRIES, permission, Ace.GUEST)).is(true));
-    if (!userContext.getName().isBlank()) {
+    if (withGuest) {
+      criteriaList.add(guestCriteria);
+    }
+    if (!isEmpty(authentication.getName())) {
       criteriaList.add(Criteria
           .where(path(Acl.ENTRIES, permission, Ace.USERS))
-          .all(userContext.getName()));
+          .all(authentication.getName()));
     }
-    criteriaList.addAll(userContext.getRoles().stream()
-        .filter(role -> !isEmpty(role))
-        .map(role -> Criteria.
-            where(path(Acl.ENTRIES, permission, Ace.ROLES))
-            .all(role))
+    criteriaList.addAll(authentication.getAuthorities().stream()
+        .map(GrantedAuthority::getAuthority)
+        .filter(authority -> !isEmpty(authority))
+        .map(authority -> Criteria
+            .where(path(Acl.ENTRIES, permission, Ace.AUTHORITIES))
+            .all(authority))
         .toList()
     );
-    criteriaList.addAll(userContext.getGroups().stream()
-        .filter(group -> !isEmpty(group))
-        .map(group -> Criteria
-            .where(path(Acl.ENTRIES, permission, Ace.GROUPS))
-            .all(group))
-        .toList()
-    );
-    return new Criteria().orOperator(criteriaList);
+    if (criteriaList.isEmpty()) {
+      return Optional.empty();
+    }
+    if (criteriaList.size() == 1) {
+      return Optional.of(criteriaList.getFirst());
+    }
+    return Optional.of(new Criteria().orOperator(criteriaList));
   }
 
   private String path(String... pathSegments) {

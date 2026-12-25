@@ -1,134 +1,210 @@
 package org.bremersee.spring.security.oauth2.server.resource.authentication;
 
-import static java.util.Objects.isNull;
-
-import java.util.List;
-import lombok.Builder;
-import lombok.Data;
-import org.bremersee.spring.security.core.mapping.group.GroupsMapper;
+import org.immutables.value.Value;
 import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
 
 /**
  * The json path jwt properties.
+ *
+ * @author Christian Bremer
  */
-@Data
-@Builder(toBuilder = true)
-public class JsonPathJwtProperties {
+@Value.Style(
+    visibility = Value.Style.ImplementationVisibility.PACKAGE,
+    overshadowImplementation = true,
+    depluralize = true,
+    jdk9Collections = true,
+    get = {"get*", "is*"},
+    withUnaryOperator = "with*")
+@Value.Immutable
+public interface JsonPathJwtProperties {
 
   /**
    * The json path to the username.
+   *
+   * @return the name json path
    */
-  private final String nameJsonPath;
+  @Value.Default
+  default String getNameJsonPath() {
+    return "$.sub";
+  }
 
   /**
-   * The json path to the username.
+   * The json path to the preferred username.
+   *
+   * @return the preferred name json path
    */
-  private final String preferredNameJsonPath;
+  @Value.Default
+  default String getPreferredNameJsonPath() {
+    return "$.preferred_username";
+  }
 
   /**
    * The json path to the first name.
+   *
+   * @return the first name json path
    */
-  private final String firstNameJsonPath;
+  @Value.Default
+  default String getFirstNameJsonPath() {
+    return "$.given_name";
+  }
 
   /**
    * The json path to the last name.
+   *
+   * @return the last name json path
    */
-  private final String lastNameJsonPath;
+  @Value.Default
+  default String getLastNameJsonPath() {
+    return "$.family_name";
+  }
 
   /**
    * The json path to the email.
+   *
+   * @return the email json path
    */
-  private final String emailJsonPath;
-
-  /**
-   * The json path to the roles.
-   */
-  private final String rolesJsonPath;
-
-  /**
-   * Specifies whether the roles are represented as a json array or as a list separated by
-   * {@link #getRolesValueSeparator()}.
-   */
-  private final boolean rolesValueList;
-
-  /**
-   * The roles separator to use if {@link #isRolesValueList()} is set to {@code false}.
-   */
-  private final String rolesValueSeparator;
-
-  /**
-   * The mapper of authorities.
-   */
-  private final GrantedAuthoritiesMapper authoritiesMapper;
-
+  @Value.Default
+  default String getEmailJsonPath() {
+    return "$.email";
+  }
 
   /**
    * The json path to the groups.
+   *
+   * @return the groups json path
    */
-  private final String groupsJsonPath;
+  @Value.Default
+  default String getGroupsJsonPath() {
+    return "$.memberships";
+  }
 
   /**
    * Specifies whether the groups are represented as a json array or as a list separated by
    * {@link #getGroupsValueSeparator()}.
+   *
+   * @return the boolean
    */
-  private final boolean groupsValueList;
+  @Value.Default
+  default boolean isGroupsValueList() {
+    return true;
+  }
 
   /**
    * The groups separator to use if {@link #isGroupsValueList()} is set to {@code false}.
-   */
-  private final String groupsValueSeparator;
-
-  /**
-   * The mapper of groups.
-   */
-  private final GroupsMapper groupsMapper;
-
-  /**
-   * Gets authorities mapper.
-   *
-   * @return the authorities mapper
-   */
-  public GrantedAuthoritiesMapper getAuthoritiesMapper() {
-    if (isNull(authoritiesMapper)) {
-      return col -> col;
-    }
-    return authoritiesMapper;
-  }
-
-  /**
-   * Gets groups mapper.
-   *
-   * @return the groups mapper
-   */
-  public GroupsMapper getGroupsMapper() {
-    if (isNull(groupsMapper)) {
-      return List::copyOf;
-    }
-    return groupsMapper;
-  }
-
-  /**
-   * Gets groups value separator.
    *
    * @return the groups value separator
    */
-  public String getGroupsValueSeparator() {
-    if (isNull(groupsValueSeparator) || groupsValueSeparator.isEmpty()) {
-      return " ";
-    }
-    return groupsValueSeparator;
+  @Value.Default
+  default String getGroupsValueSeparator() {
+    return " ";
   }
 
   /**
-   * Gets roles value separator.
+   * The mapper of groups.
+   *
+   * @return the groups mapper
+   */
+  @Value.Default
+  default GrantedAuthoritiesMapper getGroupsMapper() {
+    return col -> col;
+  }
+
+  /**
+   * The json path to the roles.
+   *
+   * @return the roles json path
+   */
+  @Value.Default
+  default String getRolesJsonPath() {
+    return "$.realm_access.roles";
+  }
+
+  /**
+   * Specifies whether the roles are represented as a json array or as a list separated by
+   * {@link #getRolesValueSeparator()}.
+   *
+   * @return the boolean
+   */
+  @Value.Default
+  default boolean isRolesValueList() {
+    return true;
+  }
+
+  /**
+   * The roles separator to use if {@link #isRolesValueList()} is set to {@code false}.
    *
    * @return the roles value separator
    */
-  public String getRolesValueSeparator() {
-    if (isNull(rolesValueSeparator) || rolesValueSeparator.isEmpty()) {
-      return " ";
-    }
-    return rolesValueSeparator;
+  @Value.Default
+  default String getRolesValueSeparator() {
+    return " ";
+  }
+
+  /**
+   * The mapper of roles.
+   *
+   * @return the roles mapper
+   */
+  @Value.Default
+  default GrantedAuthoritiesMapper getRolesMapper() {
+    return col -> col;
+  }
+
+  /**
+   * The json path to the scopes.
+   *
+   * @return the scopes json path
+   */
+  @Value.Default
+  default String getScopesJsonPath() {
+    return "$.scope";
+  }
+
+  /**
+   * Specifies whether the scopes are represented as a json array or as a list separated by
+   * {@link #getScopesValueSeparator()}.
+   *
+   * @return the boolean
+   */
+  @Value.Default
+  default boolean isScopesValueList() {
+    return false;
+  }
+
+  /**
+   * The scopes separator to use if {@link #isScopesValueList()} is set to {@code false}.
+   *
+   * @return the scopes value separator
+   */
+  @Value.Default
+  default String getScopesValueSeparator() {
+    return " ";
+  }
+
+  /**
+   * The mapper of scopes.
+   *
+   * @return the scopes mapper
+   */
+  @Value.Default
+  default GrantedAuthoritiesMapper getScopesMapper() {
+    return col -> col;
+  }
+
+  /**
+   * Gets a new builder.
+   *
+   * @return the builder
+   */
+  static Builder builder() {
+    return new Builder();
+  }
+
+  /**
+   * The builder.
+   */
+  class Builder extends ImmutableJsonPathJwtProperties.Builder {
+
   }
 
 }

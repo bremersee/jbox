@@ -32,6 +32,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 /**
  * The authentication template.
  *
+ * @param <A> the type parameter
  * @author Christian Bremer
  */
 public class AuthenticationTemplate<A extends Authentication>

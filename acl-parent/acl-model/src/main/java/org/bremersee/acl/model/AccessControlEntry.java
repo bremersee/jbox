@@ -16,22 +16,36 @@
 
 package org.bremersee.acl.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 import java.util.Collection;
 import java.util.List;
 import org.immutables.value.Value;
+import org.immutables.value.Value.Style.ImplementationVisibility;
 import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * Specifies a permission and who is granted.
  *
  * @author Christian Bremer
  */
+@Schema(name = "AccessControlEntry", description = "Specifies a permission and who is granted.")
+@Value.Style(
+    visibility = ImplementationVisibility.PUBLIC,
+    overshadowImplementation = true,
+    depluralize = true,
+    jdk9Collections = true,
+    get = {"get*", "is*"},
+    withUnaryOperator = "with*")
 @Value.Immutable
-@Schema(description = "Specifies a permission and who is granted.")
-@JsonDeserialize(builder = ImmutableAccessControlEntry.Builder.class)
+@JsonTypeName("AccessControlEntry")
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonSerialize(as = ImmutableAccessControlEntry.class)
+@JsonDeserialize(as = ImmutableAccessControlEntry.class)
 public interface AccessControlEntry extends Comparable<AccessControlEntry> {
 
   /**
@@ -50,14 +64,9 @@ public interface AccessControlEntry extends Comparable<AccessControlEntry> {
   String USERS = "users";
 
   /**
-   * The constant ROLES.
+   * The constant AUTHORITIES.
    */
-  String ROLES = "roles";
-
-  /**
-   * The constant GROUPS.
-   */
-  String GROUPS = "groups";
+  String AUTHORITIES = "authorities";
 
   /**
    * Creates new builder.
@@ -105,26 +114,14 @@ public interface AccessControlEntry extends Comparable<AccessControlEntry> {
   }
 
   /**
-   * Specifies the granted roles.
+   * Specifies the granted authorities.
    *
-   * @return the roles
+   * @return the authorities
    */
-  @Schema(description = "Specifies the granted roles.")
-  @JsonProperty(ROLES)
+  @Schema(description = "Specifies the granted authorities.")
+  @JsonProperty(AUTHORITIES)
   @Value.Default
-  default Collection<String> getRoles() {
-    return List.of();
-  }
-
-  /**
-   * Specifies the granted groups.
-   *
-   * @return the groups
-   */
-  @Schema(description = "Specifies the granted groups.")
-  @JsonProperty(GROUPS)
-  @Value.Default
-  default Collection<String> getGroups() {
+  default Collection<String> getAuthorities() {
     return List.of();
   }
 

@@ -34,23 +34,34 @@ import org.bremersee.acl.model.AccessControlList;
 public class DefaultAclMapper extends AbstractAclMapper<Acl> {
 
   /**
+   * Instantiates a new default acl mapper with no default permissions and no hiding of admin
+   * authorities.
+   */
+  public DefaultAclMapper() {
+    super();
+  }
+
+  /**
    * Instantiates a new default acl mapper.
    *
    * @param defaultPermissions the default permissions
-   * @param hideAdminRoles the hide admin roles
-   * @param adminRoles the admin roles
+   * @param hideAdminAuthorities the hide admin authorities
+   * @param adminAuthorities the admin authorities
    */
   public DefaultAclMapper(
       String[] defaultPermissions,
-      boolean hideAdminRoles,
-      Set<String> adminRoles) {
-    super(defaultPermissions, hideAdminRoles, adminRoles);
+      boolean hideAdminAuthorities,
+      Set<String> adminAuthorities) {
+    super(defaultPermissions, hideAdminAuthorities, adminAuthorities);
   }
 
   @Override
   public Acl map(AccessControlList accessControlList) {
     if (isNull(accessControlList)) {
-      return Acl.builder().build();
+      return Acl.builder()
+          .addPermissions(defaultPermissions)
+          .addAuthorities(hideAdminAuthorities ? adminAuthorities : List.of())
+          .build();
     }
     return Acl.builder()
         .owner(accessControlList.getOwner())
@@ -60,12 +71,11 @@ public class DefaultAclMapper extends AbstractAclMapper<Acl> {
                 entry -> Ace.builder()
                     .guest(entry.isGuest())
                     .users(entry.getUsers())
-                    .roles(entry.getRoles())
-                    .groups(entry.getGroups())
+                    .authorities(entry.getAuthorities())
                     .build()))
         )
         .addPermissions(defaultPermissions)
-        .addRoles(hideAdminRoles ? adminRoles : List.of())
+        .addAuthorities(hideAdminAuthorities ? adminAuthorities : List.of())
         .build();
   }
 

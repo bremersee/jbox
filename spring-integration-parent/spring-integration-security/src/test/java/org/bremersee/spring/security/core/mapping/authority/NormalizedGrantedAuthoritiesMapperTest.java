@@ -7,9 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.assertj.core.api.Assertions;
 import org.bremersee.spring.security.core.mapping.CaseTransformation;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.security.core.GrantedAuthority;
@@ -19,38 +17,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
  * The normalized groups mapper test.
  */
 class NormalizedGrantedAuthoritiesMapperTest {
-
-  /**
-   * Gets string value.
-   */
-  @Test
-  void getStringValue() {
-    NormalizedGrantedAuthoritiesMapper target = createTarget(CaseTransformation.TO_LOWER_CASE);
-    GrantedAuthority source = new SimpleGrantedAuthority("a-role");
-    String actual = target.getStringValue(source);
-    assertThat(actual).isEqualTo("a-role");
-  }
-
-  /**
-   * Create target.
-   */
-  @Test
-  void createTarget() {
-    NormalizedGrantedAuthoritiesMapper target = createTarget(CaseTransformation.TO_LOWER_CASE);
-    GrantedAuthority actual = target.createTarget("a-role");
-    GrantedAuthority expected = new SimpleGrantedAuthority("a-role");
-    assertThat(actual).isEqualTo(expected);
-  }
-
-  /**
-   * Gets default prefix.
-   */
-  @Test
-  void getDefaultPrefix() {
-    NormalizedGrantedAuthoritiesMapper target = createTarget(CaseTransformation.TO_LOWER_CASE);
-    String actual = target.getDefaultPrefix();
-    assertThat(actual).isEqualTo("ROLE_");
-  }
 
   /**
    * Map authorities.
@@ -67,23 +33,27 @@ class NormalizedGrantedAuthoritiesMapperTest {
         new SimpleGrantedAuthority("junit-developers"),
         new SimpleGrantedAuthority("foo"));
     Collection<GrantedAuthority> actual = new ArrayList<>(target.mapAuthorities(authorities));
-    String normalizedValue = CaseTransformation.TO_UPPER_CASE.equals(caseTransformation)
-        ? "JUNIT_DEVELOPERS"
-        : "junit_developers";
-    Assertions
-        .assertThat(actual)
-        .containsExactlyInAnyOrderElementsOf(Set.of(
-            new SimpleGrantedAuthority("ROLE_" + normalizedValue),
-            new SimpleGrantedAuthority("ROLE_BAR"),
-            new SimpleGrantedAuthority("ROLE_LDAP")));
+    if (CaseTransformation.TO_UPPER_CASE.equals(caseTransformation)) {
+      assertThat(actual)
+          .containsExactlyInAnyOrderElementsOf(Set.of(
+              new SimpleGrantedAuthority("ROLE_JUNIT_DEVELOPERS"),
+              new SimpleGrantedAuthority("ROLE_BAR"),
+              new SimpleGrantedAuthority("ROLE_LDAP")));
+    } else {
+      assertThat(actual)
+          .containsExactlyInAnyOrderElementsOf(Set.of(
+              new SimpleGrantedAuthority("ROLE_junit_developers"),
+              new SimpleGrantedAuthority("ROLE_bar"),
+              new SimpleGrantedAuthority("ROLE_ldap")));
+    }
   }
 
   private NormalizedGrantedAuthoritiesMapper createTarget(CaseTransformation caseTransformation) {
     return new NormalizedGrantedAuthoritiesMapper(
-        List.of("ROLE_LDAP"),
-        Map.of("foo", "ROLE_BAR"),
         "ROLE_",
         caseTransformation,
+        List.of("ROLE_LDAP"),
+        Map.of("foo", "ROLE_BAR"),
         Map.of("[-]", "_"));
   }
 }

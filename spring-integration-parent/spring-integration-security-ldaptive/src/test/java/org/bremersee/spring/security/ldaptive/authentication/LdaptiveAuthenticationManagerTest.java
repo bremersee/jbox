@@ -73,6 +73,7 @@ class LdaptiveAuthenticationManagerTest {
     LdaptiveAuthenticationManager target = new LdaptiveAuthenticationManager(
         new ConnectionConfig("ldap://localhost:389"),
         properties,
+        null,
         REMEMBER_ME_KEY);
     assertThatExceptionOfType(IllegalStateException.class)
         .isThrownBy(target::init);
@@ -90,6 +91,7 @@ class LdaptiveAuthenticationManagerTest {
     LdaptiveAuthenticationManager target = new LdaptiveAuthenticationManager(
         mock(ConnectionFactory.class),
         new OpenLdapTemplate(),
+        null,
         REMEMBER_ME_KEY);
     target.init();
     boolean actual = target.supports(UsernamePasswordAuthenticationToken.class);
@@ -109,6 +111,7 @@ class LdaptiveAuthenticationManagerTest {
     LdaptiveAuthenticationManager target = new LdaptiveAuthenticationManager(
         mock(ConnectionFactory.class),
         properties,
+        null,
         REMEMBER_ME_KEY);
     target.init();
     boolean actual = target.isRefusedUsername("junit");
@@ -130,6 +133,7 @@ class LdaptiveAuthenticationManagerTest {
     LdaptiveAuthenticationManager target = new LdaptiveAuthenticationManager(
         ldaptiveTemplate,
         new ActiveDirectoryTemplate(),
+        null,
         REMEMBER_ME_KEY);
     target.init();
     assertThat(target.getApplicationLdaptiveTemplate())
@@ -144,6 +148,7 @@ class LdaptiveAuthenticationManagerTest {
     LdaptiveAuthenticationManager target = new LdaptiveAuthenticationManager(
         mock(ConnectionFactory.class),
         new OpenLdapTemplate(),
+        null,
         REMEMBER_ME_KEY);
     assertThat(target.getUserDetailsService())
         .isNotNull();
@@ -164,9 +169,10 @@ class LdaptiveAuthenticationManagerTest {
     properties.setPasswordAttribute("userPassword");
     properties.setAccountControlEvaluator(null);
     LdaptiveAuthenticationManager target = spy(new LdaptiveAuthenticationManager(
-        ldaptiveTemplate, properties,
+        ldaptiveTemplate,
+        properties,
+        null,
         REMEMBER_ME_KEY));
-    target.setTokenConverter(LdaptiveAuthenticationToken::new);
 
     PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
     doAnswer(invocationOnMock -> invocationOnMock.getArgument(0))
@@ -211,7 +217,9 @@ class LdaptiveAuthenticationManagerTest {
     properties.setUserBaseDn(USER_BASE_DN);
     properties.setPasswordAttribute("userPassword");
     LdaptiveAuthenticationManager target = new LdaptiveAuthenticationManager(
-        ldaptiveTemplate, properties,
+        ldaptiveTemplate,
+        properties,
+        null,
         REMEMBER_ME_KEY);
 
     PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
@@ -249,7 +257,7 @@ class LdaptiveAuthenticationManagerTest {
     UserContainsGroupsTemplate properties = new UserContainsGroupsTemplate();
     properties.setUserBaseDn(USER_BASE_DN);
     LdaptiveAuthenticationManager target = spy(new LdaptiveAuthenticationManager(
-        ldaptiveTemplate, properties, REMEMBER_ME_KEY));
+        ldaptiveTemplate, properties, null, REMEMBER_ME_KEY));
 
     target.init();
 
@@ -296,7 +304,7 @@ class LdaptiveAuthenticationManagerTest {
     UserContainsGroupsTemplate properties = new UserContainsGroupsTemplate();
     properties.setUserBaseDn(USER_BASE_DN);
     LdaptiveAuthenticationManager target = spy(new LdaptiveAuthenticationManager(
-        ldaptiveTemplate, properties, REMEMBER_ME_KEY));
+        ldaptiveTemplate, properties, null, REMEMBER_ME_KEY));
 
     doNothing()
         .when(target)
@@ -330,7 +338,7 @@ class LdaptiveAuthenticationManagerTest {
     UserContainsGroupsTemplate properties = new UserContainsGroupsTemplate();
     properties.setUserBaseDn(USER_BASE_DN);
     LdaptiveAuthenticationManager target = spy(new LdaptiveAuthenticationManager(
-        ldaptiveTemplate, properties, REMEMBER_ME_KEY));
+        ldaptiveTemplate, properties, null, REMEMBER_ME_KEY));
 
     target.init();
 
@@ -372,7 +380,7 @@ class LdaptiveAuthenticationManagerTest {
     properties.setUserBaseDn(USER_BASE_DN);
     properties.setRefusedUsernames(List.of("refused"));
     LdaptiveAuthenticationManager target = spy(new LdaptiveAuthenticationManager(
-        ldaptiveTemplate, properties, REMEMBER_ME_KEY));
+        ldaptiveTemplate, properties, null, REMEMBER_ME_KEY));
 
     doNothing()
         .when(target)
@@ -470,7 +478,7 @@ class LdaptiveAuthenticationManagerTest {
     LdaptiveTemplate ldaptiveTemplate = new LdaptiveTemplate(connectionFactory);
     UserContainsGroupsTemplate properties = new UserContainsGroupsTemplate();
     properties.setUserBaseDn(USER_BASE_DN);
-    return new LdaptiveAuthenticationManager(ldaptiveTemplate, properties, REMEMBER_ME_KEY);
+    return new LdaptiveAuthenticationManager(ldaptiveTemplate, properties, null, REMEMBER_ME_KEY);
   }
 
   private static void assertActual(LdaptiveAuthentication authentication, SoftAssertions softly) {
@@ -534,6 +542,7 @@ class LdaptiveAuthenticationManagerTest {
     LdaptiveAuthenticationManager target = new LdaptiveAuthenticationManager(
         mock(ConnectionFactory.class),
         new OpenLdapTemplate(),
+        null,
         REMEMBER_ME_KEY);
 
     RememberMeAuthenticationToken token = mock(RememberMeAuthenticationToken.class);

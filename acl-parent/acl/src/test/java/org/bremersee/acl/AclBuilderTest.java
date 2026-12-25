@@ -198,51 +198,51 @@ class AclBuilderTest {
   }
 
   /**
-   * Add roles.
+   * Add authorities.
    */
   @Test
-  void addRoles() {
+  void addAuthorities() {
     assertThat(new AclBuilder()
         .addPermissions(List.of("a", "b"))
-        .addRoles(List.of("junit"))
+        .addAuthorities(List.of("junit"))
         .build())
         .extracting(Acl::getPermissionMap)
         .isEqualTo(Map.of(
-            "a", Ace.builder().roles(List.of("junit")).build(),
-            "b", Ace.builder().roles(List.of("junit")).build()));
+            "a", Ace.builder().authorities(List.of("junit")).build(),
+            "b", Ace.builder().authorities(List.of("junit")).build()));
   }
 
   /**
-   * Add roles with permission.
+   * Add authorities with permission.
    *
    * @param softly the softly
    */
   @Test
-  void addRolesWithPermission(SoftAssertions softly) {
+  void addAuthoritiesWithPermission(SoftAssertions softly) {
     AclBuilder aclBuilder = new AclBuilder()
         .addPermissions(List.of("a", "b"))
-        .addRoles("b", List.of("junit"));
+        .addAuthorities("b", List.of("junit"));
 
     softly.assertThat(aclBuilder
             .build())
         .extracting(Acl::getPermissionMap)
         .isEqualTo(Map.of(
             "a", Ace.builder().build(),
-            "b", Ace.builder().roles(List.of("junit")).build()));
+            "b", Ace.builder().authorities(List.of("junit")).build()));
 
-    softly.assertThat(aclBuilder.addRoles("b", null))
+    softly.assertThat(aclBuilder.addAuthorities("b", null))
         .isEqualTo(aclBuilder);
   }
 
   /**
-   * Remove roles.
+   * Remove authorities.
    */
   @Test
-  void removeRoles() {
+  void removeAuthorities() {
     assertThat(new AclBuilder()
         .addPermissions(List.of("a", "b"))
-        .addRoles(List.of("junit"))
-        .removeRoles(List.of("junit"))
+        .addAuthorities(List.of("junit"))
+        .removeAuthorities(List.of("junit"))
         .build())
         .extracting(Acl::getPermissionMap)
         .isEqualTo(Map.of(
@@ -251,101 +251,25 @@ class AclBuilderTest {
   }
 
   /**
-   * Remove roles with permission.
+   * Remove authorities with permission.
    *
    * @param softly the softly
    */
   @Test
-  void removeRolesWithPermission(SoftAssertions softly) {
+  void removeAuthoritiesWithPermission(SoftAssertions softly) {
     AclBuilder aclBuilder = new AclBuilder()
         .addPermissions(List.of("a", "b"))
-        .addRoles(List.of("junit"));
+        .addAuthorities(List.of("junit"));
 
     softly.assertThat(aclBuilder
-            .removeRoles("a", List.of("junit"))
+            .removeAuthorities("a", List.of("junit"))
             .build())
         .extracting(Acl::getPermissionMap)
         .isEqualTo(Map.of(
             "a", Ace.builder().build(),
-            "b", Ace.builder().roles(List.of("junit")).build()));
+            "b", Ace.builder().authorities(List.of("junit")).build()));
 
-    softly.assertThat(aclBuilder.removeRoles("a", null))
-        .isEqualTo(aclBuilder);
-  }
-
-  /**
-   * Add groups.
-   */
-  @Test
-  void addGroups() {
-    assertThat(new AclBuilder()
-        .addPermissions(List.of("a", "b"))
-        .addGroups(List.of("junit"))
-        .build())
-        .extracting(Acl::getPermissionMap)
-        .isEqualTo(Map.of(
-            "a", Ace.builder().groups(List.of("junit")).build(),
-            "b", Ace.builder().groups(List.of("junit")).build()));
-  }
-
-  /**
-   * Add groups with permission.
-   *
-   * @param softly the softly
-   */
-  @Test
-  void addGroupsWithPermission(SoftAssertions softly) {
-    AclBuilder aclBuilder = new AclBuilder()
-        .addPermissions(List.of("a", "b"))
-        .addGroups("b", List.of("junit"));
-
-    softly.assertThat(aclBuilder
-            .build())
-        .extracting(Acl::getPermissionMap)
-        .isEqualTo(Map.of(
-            "a", Ace.builder().build(),
-            "b", Ace.builder().groups(List.of("junit")).build()));
-
-    softly.assertThat(aclBuilder.addGroups("b", null))
-        .isEqualTo(aclBuilder);
-  }
-
-  /**
-   * Remove groups.
-   */
-  @Test
-  void removeGroups() {
-    assertThat(new AclBuilder()
-        .addPermissions(List.of("a", "b"))
-        .addGroups(List.of("junit"))
-        .removeGroups(List.of("junit"))
-        .build())
-        .extracting(Acl::getPermissionMap)
-        .isEqualTo(Map.of(
-            "a", Ace.builder().build(),
-            "b", Ace.builder().build()));
-  }
-
-  /**
-   * Remove groups with permission.
-   *
-   * @param softly the softly
-   */
-  @Test
-  void removeGroupsWithPermission(SoftAssertions softly) {
-    AclBuilder aclBuilder = new AclBuilder()
-        .addPermissions(List.of("a", "b"))
-        .addGroups(List.of("junit"));
-
-    softly.assertThat(aclBuilder
-            .removeGroups("a", List.of("junit"))
-            .build())
-        .extracting(Acl::getPermissionMap)
-        .isEqualTo(Map.of(
-            "a", Ace.builder().build(),
-            "b", Ace.builder().groups(List.of("junit")).build()));
-
-    softly.assertThat(aclBuilder.removeGroups("a", null))
+    softly.assertThat(aclBuilder.removeAuthorities("a", null))
         .isEqualTo(aclBuilder);
   }
 

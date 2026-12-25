@@ -1,5 +1,5 @@
 /*
-* Copyright 2019-2026 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,6 @@ package org.bremersee.exception;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-//import com.fasterxml.jackson.databind.ObjectMapper;
-//import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
@@ -33,7 +31,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.dataformat.xml.XmlMapper;
-//import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 
 /**
  * The rest api exception parser impl test.
@@ -80,10 +77,9 @@ class RestApiExceptionParserImplTest {
    * Parse exception.
    *
    * @param softly the softly
-   * @throws Exception the exception
    */
   @Test
-  void parseException(SoftAssertions softly) throws Exception {
+  void parseException(SoftAssertions softly) {
     HttpStatus httpStatus = HttpStatus.FORBIDDEN;
     HttpHeaders httpHeaders = new HttpHeaders();
 

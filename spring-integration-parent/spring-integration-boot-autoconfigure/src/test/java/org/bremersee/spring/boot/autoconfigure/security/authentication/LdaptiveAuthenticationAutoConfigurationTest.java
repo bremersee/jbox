@@ -6,15 +6,12 @@ import static org.mockito.Mockito.mock;
 import org.assertj.core.api.SoftAssertions;
 import org.assertj.core.api.junit.jupiter.SoftAssertionsExtension;
 import org.bremersee.spring.security.ldaptive.authentication.AccountControlEvaluator;
-import org.bremersee.spring.security.ldaptive.authentication.LdaptiveAuthentication;
 import org.bremersee.spring.security.ldaptive.userdetails.LdaptiveRememberMeTokenProvider;
-import org.bremersee.spring.security.ldaptive.userdetails.LdaptiveUserDetails;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.ldaptive.ConnectionConfig;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
 
 /**
@@ -60,7 +57,6 @@ class LdaptiveAuthenticationAutoConfigurationTest {
     //ObjectProvider<>
     ObjectProvider<AccountControlEvaluator> accountControlEvaluator = mock();
     ObjectProvider<GrantedAuthoritiesMapper> grantedAuthoritiesMapper = mock();
-    ObjectProvider<Converter<LdaptiveUserDetails, LdaptiveAuthentication>> tokenConverter = mock();
     assertThat(target
         .ldaptiveAuthenticationManager(
             connectionConfig,
@@ -69,8 +65,7 @@ class LdaptiveAuthenticationAutoConfigurationTest {
             target.ldaptivePasswordEncoderProvider(),
             LdaptiveRememberMeTokenProvider.invalid(),
             accountControlEvaluator,
-            grantedAuthoritiesMapper,
-            tokenConverter))
+            grantedAuthoritiesMapper))
         .isNotNull();
   }
 
@@ -82,7 +77,6 @@ class LdaptiveAuthenticationAutoConfigurationTest {
     ConnectionConfig connectionConfig = ConnectionConfig.builder().build();
     ObjectProvider<AccountControlEvaluator> accountControlEvaluator = mock();
     ObjectProvider<GrantedAuthoritiesMapper> grantedAuthoritiesMapper = mock();
-    ObjectProvider<Converter<LdaptiveUserDetails, LdaptiveAuthentication>> tokenConverter = mock();
     assertThat(target
         .reactiveLdaptiveAuthenticationManager(
             connectionConfig,
@@ -91,8 +85,7 @@ class LdaptiveAuthenticationAutoConfigurationTest {
             target.ldaptivePasswordEncoderProvider(),
             LdaptiveRememberMeTokenProvider.invalid(),
             accountControlEvaluator,
-            grantedAuthoritiesMapper,
-            tokenConverter))
+            grantedAuthoritiesMapper))
         .isNotNull();
   }
 

@@ -85,11 +85,4 @@ public @interface WithNormalizedUser {
    */
   String[] authorities() default {};
 
-  /**
-   * The groups.
-   *
-   * @return the groups
-   */
-  String[] groups() default {};
-
 }

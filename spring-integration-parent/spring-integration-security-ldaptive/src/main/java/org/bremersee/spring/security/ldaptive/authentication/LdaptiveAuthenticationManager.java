@@ -22,6 +22,7 @@ import static java.util.Objects.requireNonNullElseGet;
 import static org.springframework.util.ObjectUtils.isEmpty;
 
 import java.util.Collection;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 import lombok.AccessLevel;
@@ -31,6 +32,7 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.bremersee.ldaptive.DefaultLdaptiveErrorHandler;
 import org.bremersee.ldaptive.LdaptiveTemplate;
+import org.bremersee.spring.security.core.NormalizedAuthenticationSettings;
 import org.bremersee.spring.security.ldaptive.authentication.provider.NoAccountControlEvaluator;
 import org.bremersee.spring.security.ldaptive.userdetails.LdaptiveRememberMeTokenProvider;
 import org.bremersee.spring.security.ldaptive.userdetails.LdaptiveUserDetails;
@@ -49,7 +51,6 @@ import org.ldaptive.SingleConnectionFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.context.MessageSourceAware;
 import org.springframework.context.support.MessageSourceAccessor;
-import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AccountExpiredException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -86,6 +87,12 @@ public class LdaptiveAuthenticationManager
   private final LdaptiveAuthenticationProperties authenticationProperties;
 
   /**
+   * The authentication settings.
+   */
+  @Getter(AccessLevel.PROTECTED)
+  private final NormalizedAuthenticationSettings authenticationSettings;
+
+  /**
    * The remember-me key.
    */
   @Getter(AccessLevel.PROTECTED)
@@ -111,7 +118,7 @@ public class LdaptiveAuthenticationManager
   private AccountControlEvaluator accountControlEvaluator;
 
   /**
-   * The groups mapper.
+   * The granted authority mapper.
    */
   @Getter(AccessLevel.PROTECTED)
   @Setter
@@ -125,13 +132,6 @@ public class LdaptiveAuthenticationManager
   private LdaptiveRememberMeTokenProvider passwordProvider;
 
   /**
-   * The token converter.
-   */
-  @Getter(AccessLevel.PROTECTED)
-  @Setter
-  private Converter<LdaptiveUserDetails, LdaptiveAuthentication> tokenConverter;
-
-  /**
    * The message source.
    */
   @Getter(AccessLevel.PROTECTED)
@@ -142,13 +142,19 @@ public class LdaptiveAuthenticationManager
    *
    * @param connectionConfig the connection config
    * @param authenticationProperties the authentication properties
+   * @param authenticationSettings the authentication settings
    * @param rememberMeKey the remember me key
    */
   public LdaptiveAuthenticationManager(
       ConnectionConfig connectionConfig,
       LdaptiveAuthenticationProperties authenticationProperties,
+      NormalizedAuthenticationSettings authenticationSettings,
       String rememberMeKey) {
-    this(new DefaultConnectionFactory(connectionConfig), authenticationProperties, rememberMeKey);
+    this(
+        new DefaultConnectionFactory(connectionConfig),
+        authenticationProperties,
+        authenticationSettings,
+        rememberMeKey);
   }
 
   /**
@@ -156,13 +162,19 @@ public class LdaptiveAuthenticationManager
    *
    * @param connectionFactory the connection factory
    * @param authenticationProperties the authentication properties
+   * @param authenticationSettings the authentication settings
    * @param rememberMeKey the remember me key
    */
   public LdaptiveAuthenticationManager(
       ConnectionFactory connectionFactory,
       LdaptiveAuthenticationProperties authenticationProperties,
+      NormalizedAuthenticationSettings authenticationSettings,
       String rememberMeKey) {
-    this(new LdaptiveTemplate(connectionFactory), authenticationProperties, rememberMeKey);
+    this(
+        new LdaptiveTemplate(connectionFactory),
+        authenticationProperties,
+        authenticationSettings,
+        rememberMeKey);
   }
 
   /**
@@ -170,17 +182,22 @@ public class LdaptiveAuthenticationManager
    *
    * @param applicationLdaptiveTemplate the application ldaptive template
    * @param authenticationProperties the authentication properties
+   * @param authenticationSettings the authentication settings
    * @param rememberMeKey the remember me key
    */
   public LdaptiveAuthenticationManager(
       LdaptiveTemplate applicationLdaptiveTemplate,
       LdaptiveAuthenticationProperties authenticationProperties,
+      NormalizedAuthenticationSettings authenticationSettings,
       String rememberMeKey) {
 
     this.applicationLdaptiveTemplate = applicationLdaptiveTemplate;
     Assert.notNull(getApplicationLdaptiveTemplate(), "Application ldaptive template is required.");
     this.authenticationProperties = authenticationProperties;
     Assert.notNull(getAuthenticationProperties(), "Authentication properties are required.");
+    this.authenticationSettings = Objects.requireNonNullElseGet(
+        authenticationSettings,
+        () -> NormalizedAuthenticationSettings.builder().build());
     this.rememberMeKey = rememberMeKey;
 
     // accountControlEvaluator
@@ -289,15 +306,7 @@ public class LdaptiveAuthenticationManager
     logger.debug(String.format("User with username '%s' successfully validated.",
         userDetails.getUsername()));
 
-    LdaptiveAuthentication token;
-    if (nonNull(getTokenConverter())) {
-      token = getTokenConverter().convert(userDetails);
-    } else {
-      token = new LdaptiveAuthenticationToken(userDetails);
-    }
-    logger.debug(String.format("User with username '%s' has roles: %s",
-        userDetails.getUsername(), token.getGrantedAuthorityNames()));
-    return token;
+    return new LdaptiveAuthenticationToken(userDetails, authenticationSettings);
   }
 
   /**

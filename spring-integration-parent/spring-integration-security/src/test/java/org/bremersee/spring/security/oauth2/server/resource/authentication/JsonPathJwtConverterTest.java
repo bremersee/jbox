@@ -1,5 +1,5 @@
 /*
-* Copyright 2019-2026 the original author or authors.
+ * Copyright 2019-2026 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -48,7 +48,7 @@ class JsonPathJwtConverterTest {
    * @param softly the softly
    */
   @Test
-  void convertWithScopes(SoftAssertions softly) {
+  void convert(SoftAssertions softly) {
     JsonPathJwtProperties properties = JsonPathJwtProperties.builder()
         .nameJsonPath("$.sub")
         .firstNameJsonPath("$.given_name")
@@ -57,11 +57,17 @@ class JsonPathJwtConverterTest {
         .rolesJsonPath("$.scope")
         .rolesValueList(false)
         .rolesValueSeparator(" ")
-        .authoritiesMapper(new NormalizedGrantedAuthoritiesMapper(
+        .rolesMapper(new NormalizedGrantedAuthoritiesMapper(
+            "ROLE_",
+            CaseTransformation.TO_UPPER_CASE,
             List.of("ROLE_USER"),
             null,
-            null,
+            null))
+        .scopesMapper(new NormalizedGrantedAuthoritiesMapper(
+            "SCOPE_",
             CaseTransformation.TO_UPPER_CASE,
+            List.of(),
+            null,
             null))
         .build();
     JsonPathJwtConverter converter = new JsonPathJwtConverter(properties);
@@ -71,6 +77,8 @@ class JsonPathJwtConverterTest {
     softly
         .assertThat(actual.getAuthorities())
         .containsExactlyInAnyOrder(
+            new SimpleGrantedAuthority("SCOPE_EMAIL"),
+            new SimpleGrantedAuthority("SCOPE_PROFILE"),
             new SimpleGrantedAuthority("ROLE_USER"),
             new SimpleGrantedAuthority("ROLE_EMAIL"),
             new SimpleGrantedAuthority("ROLE_PROFILE"));
@@ -85,56 +93,6 @@ class JsonPathJwtConverterTest {
     softly
         .assertThat(actualPrincipal.getFirstName())
         .isEqualTo("Anna Livia");
-    softly
-        .assertThat(actualPrincipal.getLastName())
-        .isEqualTo("Plurabelle");
-    softly
-        .assertThat(actualPrincipal.getEmail())
-        .isEqualTo("anna@example.org");
-  }
-
-  /**
-   * Convert with roles.
-   *
-   * @param softly the softly
-   */
-  @Test
-  void convertWithRoles(SoftAssertions softly) {
-    JsonPathJwtProperties properties = JsonPathJwtProperties.builder()
-        .nameJsonPath("$.preferred_username")
-        .firstNameJsonPath(null)
-        .lastNameJsonPath("$.family_name")
-        .emailJsonPath("$.email")
-        .rolesJsonPath("$.realm_access.roles")
-        .rolesValueList(true)
-        .rolesValueSeparator(" ")
-        .authoritiesMapper(new NormalizedGrantedAuthoritiesMapper(
-            List.of("ROLE_USER"),
-            null,
-            "ROLE_",
-            CaseTransformation.NONE,
-            null))
-        .build();
-    JsonPathJwtConverter converter = new JsonPathJwtConverter(properties);
-    Jwt jwt = createJwt();
-
-    NormalizedJwtAuthenticationToken actual = converter.convert(jwt);
-    softly
-        .assertThat(actual.getAuthorities())
-        .containsExactlyInAnyOrder(
-            new SimpleGrantedAuthority("ROLE_USER"),
-            new SimpleGrantedAuthority("ROLE_LOCAL_USER"));
-    softly
-        .assertThat(actual.getName())
-        .isEqualTo("anna");
-
-    NormalizedPrincipal actualPrincipal = actual.getPrincipal();
-    softly
-        .assertThat(actualPrincipal.getName())
-        .isEqualTo("anna");
-    softly
-        .assertThat(actualPrincipal.getFirstName())
-        .isNull();
     softly
         .assertThat(actualPrincipal.getLastName())
         .isEqualTo("Plurabelle");

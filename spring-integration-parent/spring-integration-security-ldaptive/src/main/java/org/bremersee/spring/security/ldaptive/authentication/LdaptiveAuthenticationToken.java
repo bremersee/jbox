@@ -17,9 +17,12 @@
 package org.bremersee.spring.security.ldaptive.authentication;
 
 import java.io.Serial;
+import java.util.Objects;
 import lombok.EqualsAndHashCode;
+import org.bremersee.spring.security.core.NormalizedAuthenticationSettings;
 import org.bremersee.spring.security.ldaptive.userdetails.LdaptiveUserDetails;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 
 /**
@@ -36,18 +39,35 @@ public class LdaptiveAuthenticationToken
   private static final long serialVersionUID = 1L;
 
   /**
-   * The ldaptive user details.
+   * The normalized user details.
    */
   private final LdaptiveUserDetails userDetails;
+
+  /**
+   * The normalized authentication settings.
+   */
+  private final NormalizedAuthenticationSettings authenticationSettings;
 
   /**
    * Instantiates a new ldaptive authentication token.
    *
    * @param userDetails the user details
+   * @param authenticationSettings the authentication settings
    */
-  public LdaptiveAuthenticationToken(LdaptiveUserDetails userDetails) {
+  @NullMarked
+  public LdaptiveAuthenticationToken(
+      LdaptiveUserDetails userDetails,
+      NormalizedAuthenticationSettings authenticationSettings) {
     super(userDetails.getAuthorities());
     this.userDetails = userDetails;
+    this.authenticationSettings = Objects.requireNonNullElseGet(
+        authenticationSettings,
+        () -> NormalizedAuthenticationSettings.builder().build());
+  }
+
+  @Override
+  public @NonNull NormalizedAuthenticationSettings getSettings() {
+    return authenticationSettings;
   }
 
   @Override

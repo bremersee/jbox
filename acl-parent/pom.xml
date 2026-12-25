@@ -6,7 +6,7 @@
   <parent>
     <groupId>org.bremersee</groupId>
     <artifactId>common-parent</artifactId>
-    <version>6.1.8</version>
+    <version>6.2.0</version>
   </parent>
 
   <artifactId>acl-parent</artifactId>
@@ -23,6 +23,7 @@
     <module>acl-model</module>
     <module>acl</module>
     <module>acl-spring-data-mongodb</module>
+    <module>acl-spring-boot-autoconfigure</module>
   </modules>
 
   <developers>

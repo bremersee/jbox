@@ -94,10 +94,10 @@ public class AclIndexOperations {
 
   private List<IndexInfo> getAclIndexInfo(IndexOperations indexOps, String aclPath) {
     String validAclPath = isEmpty(aclPath) ? "" : aclPath.trim() + ".";
-    // Example: acl.(owner|(entries.(\.*).(guest|users|roles|groups)))(.*)
+    // Example: acl.(owner|(entries.(\.*).(guest|users|authorities)))(.*)
     String regex = String.format(
-        "%s(%s|(%s.(.*).(%s|%s|%s|%s)))(.*)",
-        validAclPath, Acl.OWNER, Acl.ENTRIES, Ace.GUEST, Ace.USERS, Ace.ROLES, Ace.GROUPS);
+        "%s(%s|(%s.(.*).(%s|%s|%s)))(.*)",
+        validAclPath, Acl.OWNER, Acl.ENTRIES, Ace.GUEST, Ace.USERS, Ace.AUTHORITIES);
     Pattern pattern = Pattern.compile(regex);
     return indexOps.getIndexInfo()
         .stream()
@@ -180,7 +180,7 @@ public class AclIndexOperations {
     indexOps.createIndex(new Index()
         .on(path(validAclPath, Acl.OWNER), Direction.ASC));
     if (!isEmpty(possiblePermissions)) {
-      List.of(Ace.GUEST, Ace.USERS, Ace.ROLES, Ace.GROUPS)
+      List.of(Ace.GUEST, Ace.USERS, Ace.AUTHORITIES)
           .forEach(field -> Set.copyOf(possiblePermissions)
               .forEach(permission -> indexOps
                   .createIndex(new Index()
@@ -198,10 +198,10 @@ public class AclIndexOperations {
         ? Set.of()
         : Set.copyOf(possiblePermissions);
     String validAclPath = isEmpty(aclPath) ? "" : aclPath.trim() + ".";
-    // Example: acl.entries.(\.*).(guest|users|roles|groups)(.*)
+    // Example: acl.entries.(\.*).(guest|users|authorities)(.*)
     String regex = String.format(
-        "%s%s.(.*).(%s|%s|%s|%s)(.*)",
-        validAclPath, Acl.ENTRIES, Ace.GUEST, Ace.USERS, Ace.ROLES, Ace.GROUPS);
+        "%s%s.(.*).(%s|%s|%s)(.*)",
+        validAclPath, Acl.ENTRIES, Ace.GUEST, Ace.USERS, Ace.AUTHORITIES);
     Pattern pattern = Pattern.compile(regex);
     getAclIndexInfo(indexOps, aclPath)
         .stream()

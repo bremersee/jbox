@@ -47,7 +47,13 @@ import org.springframework.web.reactive.config.WebFluxConfigurer;
  * @author Christian Bremer
  */
 @ConditionalOnWebApplication(type = Type.REACTIVE)
-@ConditionalOnClass({WebFluxConfigurer.class, JaxbContextBuilder.class})
+@ConditionalOnClass(
+    value = {WebFluxConfigurer.class},
+    name = {
+        "org.bremersee.xml.JaxbContextBuilder",
+        "org.bremersee.xml.http.codec.ReactiveJaxbDecoder",
+        "org.bremersee.xml.http.codec.ReactiveJaxbEncoder"
+    })
 @ConditionalOnBean(JaxbContextBuilder.class)
 @AutoConfigureAfter(JaxbContextBuilderAutoConfiguration.class)
 @AutoConfiguration

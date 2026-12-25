@@ -14,24 +14,36 @@
  * limitations under the License.
  */
 
-package org.bremersee.spring.security.core;
+package org.bremersee.acl.spring.boot.autoconfigure;
 
-import java.io.Serializable;
-import org.jspecify.annotations.NonNull;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
- * The group.
+ * The acl autoconfiguration test.
  *
  * @author Christian Bremer
  */
-public interface Group extends Serializable {
+class AclAutoConfigurationTest {
+
+  private AclAutoConfiguration target;
 
   /**
-   * Gets name of the group.
-   *
-   * @return the name
+   * Sets up.
    */
-  @NonNull
-  String getName();
+  @BeforeEach
+  void setUp() {
+    target = new AclAutoConfiguration(new AclProperties());
+    target.init();
+  }
 
+  /**
+   * Acl mapper.
+   */
+  @Test
+  void aclMapper() {
+    assertThat(target.aclMapper()).isNotNull();
+  }
 }

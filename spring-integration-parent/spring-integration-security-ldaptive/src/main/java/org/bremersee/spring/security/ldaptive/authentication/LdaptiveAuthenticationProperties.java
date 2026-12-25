@@ -27,7 +27,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.bremersee.spring.security.core.mapping.CaseTransformation;
 import org.ldaptive.SearchScope;
@@ -157,29 +156,9 @@ public class LdaptiveAuthenticationProperties implements Serializable {
   protected String groupMemberFormat;
 
   /**
-   * The role mappings.
+   * The role mapping.
    */
-  protected List<RoleMapping> roleMapping;
-
-  /**
-   * The default roles.
-   */
-  protected List<String> defaultRoles;
-
-  /**
-   * The role prefix (like 'ROLE_').
-   */
-  protected String rolePrefix;
-
-  /**
-   * The role case transformation.
-   */
-  protected CaseTransformation roleCaseTransformation;
-
-  /**
-   * The string replacements for roles.
-   */
-  protected List<StringReplacement> roleStringReplacements;
+  protected GrantedAuthorityMapping roleMapping;
 
   /**
    * Instantiates new ldaptive authentication properties.
@@ -189,37 +168,9 @@ public class LdaptiveAuthenticationProperties implements Serializable {
   }
 
   /**
-   * To role mappings map.
-   *
-   * @return the map
-   */
-  public Map<String, String> toRoleMappings() {
-    return Stream.ofNullable(getRoleMapping())
-        .flatMap(Collection::stream)
-        .collect(Collectors.toMap(
-            RoleMapping::getSource,
-            RoleMapping::getTarget,
-            (first, second) -> first,
-            LinkedHashMap::new));
-  }
-
-  /**
-   * To role string replacements map.
-   *
-   * @return the map
-   */
-  public Map<String, String> toRoleStringReplacements() {
-    return Stream.ofNullable(getRoleStringReplacements())
-        .flatMap(Collection::stream)
-        .collect(Collectors.toMap(
-            StringReplacement::getRegex,
-            StringReplacement::getReplacement,
-            (first, second) -> first,
-            LinkedHashMap::new));
-  }
-
-  /**
    * The ldaptive authentication properties with defaults.
+   *
+   * @author Christian Bremer
    */
   public static class WithDefaults extends LdaptiveAuthenticationProperties {
 
@@ -246,10 +197,7 @@ public class LdaptiveAuthenticationProperties implements Serializable {
       groupObjectClass = "groupOfUniqueNames";
       groupMemberAttribute = "uniqueMember";
       groupSearchScope = SearchScope.ONELEVEL;
-      roleMapping = new ArrayList<>();
-      defaultRoles = new ArrayList<>();
-      roleStringReplacements = new ArrayList<>();
-      roleCaseTransformation = CaseTransformation.NONE;
+      roleMapping = new GrantedAuthorityMapping();
     }
 
     /**
@@ -272,6 +220,8 @@ public class LdaptiveAuthenticationProperties implements Serializable {
 
   /**
    * The group fetch strategy.
+   *
+   * @author Christian Bremer
    */
   public enum GroupFetchStrategy {
 
@@ -292,10 +242,81 @@ public class LdaptiveAuthenticationProperties implements Serializable {
   }
 
   /**
-   * The string replacement.
+   * The granted authority mapping.
+   *
+   * @author Christian Bremer
    */
   @Data
-  @AllArgsConstructor
+  public static class GrantedAuthorityMapping implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * The default authorities.
+     */
+    private List<String> defaultAuthorities = new ArrayList<>();
+
+    /**
+     * The authority mappings.
+     */
+    private List<SimpleMapping> authorityMapping = new ArrayList<>();
+
+    /**
+     * The authority case transformation.
+     */
+    private CaseTransformation caseTransformation = CaseTransformation.NONE;
+
+    /**
+     * The string replacements for authorities.
+     */
+    private List<StringReplacement> authorityStringReplacements;
+
+    /**
+     * Instantiates a new granted authority mapping.
+     */
+    public GrantedAuthorityMapping() {
+      super();
+    }
+
+    /**
+     * Returns a map that contains the original name as key and the replacement as value.
+     *
+     * @return the map
+     */
+    public Map<String, String> toAuthorityMappings() {
+      return Stream.ofNullable(getAuthorityMapping())
+          .flatMap(Collection::stream)
+          .collect(Collectors.toMap(
+              SimpleMapping::getSource,
+              SimpleMapping::getTarget,
+              (first, second) -> first,
+              LinkedHashMap::new));
+    }
+
+    /**
+     * Returns a map that contains the regex as key and the replacement as value.
+     *
+     * @return the map
+     */
+    public Map<String, String> toStringReplacements() {
+      return Stream.ofNullable(getAuthorityStringReplacements())
+          .flatMap(Collection::stream)
+          .collect(Collectors.toMap(
+              StringReplacement::getRegex,
+              StringReplacement::getReplacement,
+              (first, second) -> first,
+              LinkedHashMap::new));
+    }
+
+  }
+
+  /**
+   * The string replacement.
+   *
+   * @author Christian Bremer
+   */
+  @Data
   public static class StringReplacement implements Serializable {
 
     @Serial
@@ -321,11 +342,12 @@ public class LdaptiveAuthenticationProperties implements Serializable {
   }
 
   /**
-   * The role mapping.
+   * The simple mapping.
+   *
+   * @author Christian Bremer
    */
   @Data
-  @AllArgsConstructor
-  public static class RoleMapping implements Serializable {
+  public static class SimpleMapping implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -341,9 +363,9 @@ public class LdaptiveAuthenticationProperties implements Serializable {
     private String target;
 
     /**
-     * Instantiates a new role mapping.
+     * Instantiates a new simple mapping.
      */
-    public RoleMapping() {
+    public SimpleMapping() {
       super();
     }
   }

@@ -19,21 +19,37 @@ package org.bremersee.acl.model;
 import static org.bremersee.acl.model.AccessControlEntry.GUEST;
 import static org.bremersee.acl.model.AccessControlEntry.PERMISSION;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 import java.util.Set;
 import org.immutables.value.Value;
+import org.immutables.value.Value.Style.ImplementationVisibility;
 import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * Specifies modifications of an access control entry.
  *
  * @author Christian Bremer
  */
+@Schema(
+    name = "AccessControlEntryModifications",
+    description = "Specifies modifications of an access control entry.")
+@Value.Style(
+    visibility = ImplementationVisibility.PUBLIC,
+    overshadowImplementation = true,
+    depluralize = true,
+    jdk9Collections = true,
+    get = {"get*", "is*"},
+    withUnaryOperator = "with*")
 @Value.Immutable
-@Schema(description = "Specifies modifications of an access control entry.")
-@JsonDeserialize(builder = ImmutableAccessControlEntryModifications.Builder.class)
+@JsonTypeName("AccessControlEntryModifications")
+@JsonIgnoreProperties(ignoreUnknown = true)
+@JsonSerialize(as = ImmutableAccessControlEntryModifications.class)
+@JsonDeserialize(as = ImmutableAccessControlEntryModifications.class)
 public interface AccessControlEntryModifications extends
     Comparable<AccessControlEntryModifications> {
 
@@ -55,7 +71,7 @@ public interface AccessControlEntryModifications extends
   static ImmutableAccessControlEntryModifications.Builder from(AccessControlEntry ace) {
     return builder()
         .permission(ace.getPermission())
-        .isGuest(ace.isGuest());
+        .guest(ace.isGuest());
   }
 
   /**
@@ -105,46 +121,24 @@ public interface AccessControlEntryModifications extends
   }
 
   /**
-   * Roles to be added.
+   * Authorities to be added.
    *
-   * @return the roles to add
+   * @return the authorities to add
    */
-  @Schema(description = "Roles to be added.")
+  @Schema(description = "Authorities to be added.")
   @Value.Default
-  default Set<String> getAddRoles() {
+  default Set<String> getAddAuthorities() {
     return Set.of();
   }
 
   /**
-   * Roles to be removed.
+   * Authorities to be removed.
    *
-   * @return the roles to remove
+   * @return the authorities to remove
    */
-  @Schema(description = "Roles to be removed.")
+  @Schema(description = "Authorities to be removed.")
   @Value.Default
-  default Set<String> getRemoveRoles() {
-    return Set.of();
-  }
-
-  /**
-   * Groups to be added.
-   *
-   * @return the groups to add
-   */
-  @Schema(description = "Groups to be added.")
-  @Value.Default
-  default Set<String> getAddGroups() {
-    return Set.of();
-  }
-
-  /**
-   * Groups to be removed.
-   *
-   * @return the groups to remove
-   */
-  @Schema(description = "Groups to be removed.")
-  @Value.Default
-  default Set<String> getRemoveGroups() {
+  default Set<String> getRemoveAuthorities() {
     return Set.of();
   }
 

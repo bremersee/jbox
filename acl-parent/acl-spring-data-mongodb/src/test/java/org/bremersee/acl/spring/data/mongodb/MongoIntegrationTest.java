@@ -17,6 +17,8 @@
 package org.bremersee.acl.spring.data.mongodb;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,7 +27,6 @@ import org.assertj.core.api.SoftAssertions;
 import org.assertj.core.api.junit.jupiter.SoftAssertionsExtension;
 import org.bremersee.acl.AccessEvaluation;
 import org.bremersee.acl.Acl;
-import org.bremersee.acl.AclUserContext;
 import org.bremersee.acl.PermissionConstants;
 import org.bremersee.acl.model.AccessControlEntryModifications;
 import org.bremersee.acl.model.AccessControlListModifications;
@@ -43,9 +44,11 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.index.IndexInfo;
-import org.testcontainers.containers.MongoDBContainer;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.mongodb.MongoDBContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
@@ -61,6 +64,9 @@ import org.testcontainers.utility.DockerImageName;
 @ExtendWith(SoftAssertionsExtension.class)
 class MongoIntegrationTest {
 
+  /**
+   * The constant mongoDBContainer.
+   */
   @Container
   @ServiceConnection
   static MongoDBContainer mongoDBContainer = new MongoDBContainer(DockerImageName
@@ -87,9 +93,9 @@ class MongoIntegrationTest {
   void index() {
     AclIndexOperations aclIndexOperations = new AclIndexOperations(mongoTemplate);
     List<IndexInfo> actual = aclIndexOperations
-        .getAclIndexInfo("alc-example-collection", ExampleEntity.ACL);
+        .getAclIndexInfo("acl-example-collection", ExampleEntity.ACL);
     assertThat(actual)
-        .hasSize(PermissionConstants.getAll().size() * 4 + 1)
+        .hasSize(PermissionConstants.getAll().size() * 3 + 1)
         .map(IndexInfo::getName)
         .allMatch(indexName -> indexName
             .startsWith(ExampleEntity.ACL + "." + Acl.OWNER) || indexName
@@ -105,14 +111,14 @@ class MongoIntegrationTest {
     AclIndexOperations aclIndexOperations = new AclIndexOperations(mongoTemplate);
     List<String> permissions = List.of(PermissionConstants.ADMINISTRATION);
     aclIndexOperations.createAclIndexes(
-        "alc-example-collection",
+        "acl-example-collection",
         ExampleEntity.ACL,
         permissions,
         true);
     List<IndexInfo> actual = aclIndexOperations
         .getAclIndexInfo(ExampleEntity.class);
     assertThat(actual)
-        .hasSize(5)
+        .hasSize(4)
         .map(IndexInfo::getName)
         .allMatch(indexName -> indexName
             .startsWith(ExampleEntity.ACL + "." + Acl.OWNER) || indexName
@@ -131,8 +137,8 @@ class MongoIntegrationTest {
     Acl acl = Acl.builder()
         .owner("junit")
         .addUsers(PermissionConstants.WRITE, List.of("james"))
-        .addRoles(PermissionConstants.READ, List.of("ROLE_USER"))
-        .addGroups(PermissionConstants.DELETE, List.of("cron"))
+        .addAuthorities(PermissionConstants.READ, List.of("ROLE_USER"))
+        .addAuthorities(PermissionConstants.DELETE, List.of("cron"))
         .build();
     String content = UUID.randomUUID().toString();
     ExampleEntity entity = new ExampleEntity();
@@ -145,36 +151,48 @@ class MongoIntegrationTest {
     expected.setAcl(acl);
     expected.setOtherContent(content);
 
+    Authentication anna = mock(Authentication.class);
+    doReturn("anna")
+        .when(anna)
+        .getName();
+    doReturn(List.of(new SimpleGrantedAuthority("ROLE_USER")))
+        .when(anna)
+        .getAuthorities();
     Optional<ExampleEntity> actual = repository.findByOtherContent(
         content,
-        AclUserContext.builder()
-            .name("anna")
-            .roles(List.of("ROLE_USER"))
-            .build(),
+        anna,
         AccessEvaluation.ANY_PERMISSION,
         List.of(PermissionConstants.READ));
     softly.assertThat(actual)
         .as("Anna can read, because she has role 'ROLE_USER'.")
         .hasValue(expected);
 
+    Authentication max = mock(Authentication.class);
+    doReturn("max")
+        .when(max)
+        .getName();
+    doReturn(List.of(new SimpleGrantedAuthority("ROLE_GUEST")))
+        .when(max)
+        .getAuthorities();
     actual = repository.findByOtherContent(
         content,
-        AclUserContext.builder()
-            .name("max")
-            .roles(List.of("ROLE_GUEST"))
-            .build(),
+        max,
         AccessEvaluation.ANY_PERMISSION,
         List.of(PermissionConstants.READ));
     softly.assertThat(actual)
-        .as("Mx can not read, because he has only role 'ROLE_GUEST'.")
+        .as("Max can not read, because he has only role 'ROLE_GUEST'.")
         .isEmpty();
 
+    Authentication james = mock(Authentication.class);
+    doReturn("james")
+        .when(james)
+        .getName();
+    doReturn(List.of(new SimpleGrantedAuthority("ROLE_USER")))
+        .when(james)
+        .getAuthorities();
     actual = repository.findByOtherContent(
         content,
-        AclUserContext.builder()
-            .name("james")
-            .roles(List.of("ROLE_USER"))
-            .build(),
+        james,
         AccessEvaluation.ALL_PERMISSIONS,
         List.of(PermissionConstants.READ, PermissionConstants.WRITE));
     softly.assertThat(actual)
@@ -184,33 +202,39 @@ class MongoIntegrationTest {
 
     actual = repository.findByOtherContent(
         content,
-        AclUserContext.builder()
-            .name("james")
-            .roles(List.of("ROLE_USER"))
-            .build(),
+        james,
         AccessEvaluation.ALL_PERMISSIONS,
         List.of(PermissionConstants.READ, PermissionConstants.WRITE, PermissionConstants.DELETE));
     softly.assertThat(actual)
         .as("James can not delete, because he is not in group 'cron'.")
         .isEmpty();
 
+    Authentication auth2 = mock(Authentication.class);
+    doReturn("")
+        .when(auth2)
+        .getName();
+    doReturn(List.of(new SimpleGrantedAuthority("cron")))
+        .when(auth2)
+        .getAuthorities();
     actual = repository.findByOtherContent(
         content,
-        AclUserContext.builder()
-            .name("")
-            .groups(List.of("cron"))
-            .build(),
+        auth2,
         AccessEvaluation.ALL_PERMISSIONS,
         List.of(PermissionConstants.DELETE));
     softly.assertThat(actual)
         .as("Cron can delete, it's member of group 'cron'.")
         .hasValue(expected);
 
+    Authentication auth3 = mock(Authentication.class);
+    doReturn("junit")
+        .when(auth3)
+        .getName();
+    doReturn(List.of())
+        .when(auth3)
+        .getAuthorities();
     actual = repository.findByOtherContent(
         content,
-        AclUserContext.builder()
-            .name("junit")
-            .build(),
+        auth3,
         AccessEvaluation.ALL_PERMISSIONS,
         PermissionConstants.getAll());
     softly.assertThat(actual)
@@ -229,8 +253,8 @@ class MongoIntegrationTest {
     Acl acl = Acl.builder()
         .owner("junit")
         .addUsers(PermissionConstants.WRITE, List.of("james"))
-        .addRoles(PermissionConstants.READ, List.of("ROLE_USER"))
-        .addGroups(PermissionConstants.DELETE, List.of("cron"))
+        .addAuthorities(PermissionConstants.READ, List.of("ROLE_USER"))
+        .addAuthorities(PermissionConstants.DELETE, List.of("cron"))
         .addUsers(PermissionConstants.ADMINISTRATION, List.of("anna"))
         .build();
     String content = UUID.randomUUID().toString();
@@ -248,12 +272,12 @@ class MongoIntegrationTest {
                 .build(),
             AccessControlEntryModifications.builder()
                 .permission(PermissionConstants.READ)
-                .isGuest(true)
-                .addRemoveRoles("ROLE_USER")
+                .guest(true)
+                .addRemoveAuthority("ROLE_USER")
                 .build(),
             AccessControlEntryModifications.builder()
                 .permission(PermissionConstants.DELETE)
-                .addAddGroups("net", "dev", "cron")
+                .addAddAuthorities("net", "dev", "cron")
                 .build()
         ))
         .build();
@@ -262,18 +286,23 @@ class MongoIntegrationTest {
         .owner("junit")
         .addUsers(PermissionConstants.WRITE, List.of("anna", "stephen"))
         .guest(PermissionConstants.READ, true)
-        .addRoles(PermissionConstants.READ, List.of())
-        .addGroups(PermissionConstants.DELETE, List.of("cron", "dev", "net"))
+        .addAuthorities(PermissionConstants.READ, List.of())
+        .addAuthorities(PermissionConstants.DELETE, List.of("cron", "dev", "net"))
         .addUsers(PermissionConstants.ADMINISTRATION, List.of("anna"))
         .build();
 
+    Authentication auth = mock(Authentication.class);
+    doReturn("anna")
+        .when(auth)
+        .getName();
+    doReturn(List.of())
+        .when(auth)
+        .getAuthorities();
     softly
         .assertThat(acl
             .modify(
                 modifications,
-                AclUserContext.builder()
-                    .name("anna")
-                    .build(),
+                auth,
                 AccessEvaluation.ANY_PERMISSION,
                 List.of(PermissionConstants.ADMINISTRATION)))
         .hasValue(expectedAcl);
@@ -285,9 +314,7 @@ class MongoIntegrationTest {
 
     Optional<ExampleEntity> actual = repository.modifyAclByOtherContent(
         content,
-        AclUserContext.builder()
-            .name("anna")
-            .build(),
+        auth,
         modifications);
 
     softly.assertThat(actual)
@@ -305,8 +332,8 @@ class MongoIntegrationTest {
     Acl acl = Acl.builder()
         .owner("junit")
         .addUsers(PermissionConstants.WRITE, List.of("james"))
-        .addRoles(PermissionConstants.READ, List.of("ROLE_USER"))
-        .addGroups(PermissionConstants.DELETE, List.of("cron"))
+        .addAuthorities(PermissionConstants.READ, List.of("ROLE_USER"))
+        .addAuthorities(PermissionConstants.DELETE, List.of("cron"))
         .build();
     String content = UUID.randomUUID().toString();
     ExampleEntity entity = new ExampleEntity();
@@ -346,8 +373,8 @@ class MongoIntegrationTest {
     Acl acl = Acl.builder()
         .owner("junit")
         .addUsers(PermissionConstants.WRITE, List.of("james"))
-        .addRoles(PermissionConstants.READ, List.of("ROLE_USER"))
-        .addGroups(PermissionConstants.DELETE, List.of("cron"))
+        .addAuthorities(PermissionConstants.READ, List.of("ROLE_USER"))
+        .addAuthorities(PermissionConstants.DELETE, List.of("cron"))
         .build();
     String content = UUID.randomUUID().toString();
     ExampleEntity entity = new ExampleEntity();
@@ -364,19 +391,31 @@ class MongoIntegrationTest {
     expected.setAcl(expectedAcl);
     expected.setOtherContent(content);
 
+    Authentication auth = mock(Authentication.class);
+    doReturn("junit")
+        .when(auth)
+        .getName();
+    doReturn(List.of())
+        .when(auth)
+        .getAuthorities();
     Optional<ExampleEntity> actual = repository.changeOwnerByOtherContent(
         content,
-        AclUserContext.builder()
-            .name("junit")
-            .build(), "java");
+        auth,
+        "java");
     softly.assertThat(actual)
         .hasValue(expected);
 
+    Authentication auth0 = mock(Authentication.class);
+    doReturn("someone")
+        .when(auth0)
+        .getName();
+    doReturn(List.of())
+        .when(auth0)
+        .getAuthorities();
     actual = repository.changeOwnerByOtherContent(
         content,
-        AclUserContext.builder()
-            .name("someone")
-            .build(), "swift");
+        auth,
+        "swift");
     softly.assertThat(actual)
         .isEmpty();
   }

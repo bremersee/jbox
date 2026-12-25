@@ -51,6 +51,7 @@ public abstract class PermissionConstants {
   public static final String WRITE = "write";
 
   private PermissionConstants() {
+    super();
   }
 
   /**

@@ -23,16 +23,15 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.bremersee.ldaptive.LdaptiveTemplate;
 import org.bremersee.spring.boot.autoconfigure.ldaptive.LdaptiveAutoConfiguration;
+import org.bremersee.spring.security.core.NormalizedAuthenticationSettings;
 import org.bremersee.spring.security.core.mapping.authority.NormalizedGrantedAuthoritiesMapper;
 import org.bremersee.spring.security.ldaptive.authentication.AccountControlEvaluator;
-import org.bremersee.spring.security.ldaptive.authentication.LdaptiveAuthentication;
 import org.bremersee.spring.security.ldaptive.authentication.LdaptiveAuthenticationManager;
 import org.bremersee.spring.security.ldaptive.authentication.LdaptiveAuthenticationProperties;
 import org.bremersee.spring.security.ldaptive.authentication.ReactiveLdaptiveAuthenticationManager;
 import org.bremersee.spring.security.ldaptive.userdetails.LdaptiveEvaluatedRememberMeTokenProvider;
 import org.bremersee.spring.security.ldaptive.userdetails.LdaptivePwdLastSetRememberMeTokenProvider;
 import org.bremersee.spring.security.ldaptive.userdetails.LdaptiveRememberMeTokenProvider;
-import org.bremersee.spring.security.ldaptive.userdetails.LdaptiveUserDetails;
 import org.ldaptive.ConnectionConfig;
 import org.ldaptive.ConnectionFactory;
 import org.ldaptive.DefaultConnectionFactory;
@@ -52,7 +51,6 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.event.EventListener;
-import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
 import org.springframework.util.ClassUtils;
 
@@ -75,6 +73,8 @@ public class LdaptiveAuthenticationAutoConfiguration {
 
   private static final Log log = LogFactory.getLog(LdaptiveAuthenticationAutoConfiguration.class);
 
+  private final NormalizedAuthenticationSettings authenticationSettings;
+
   private final LdaptiveAuthenticationProperties properties;
 
   private final String rememberMeKey;
@@ -85,6 +85,7 @@ public class LdaptiveAuthenticationAutoConfiguration {
    * @param properties the properties
    */
   public LdaptiveAuthenticationAutoConfiguration(AuthenticationProperties properties) {
+    this.authenticationSettings = properties.toNormalizedAuthenticationSettings();
     this.properties = LdaptivePropertiesMapper.map(properties);
     this.rememberMeKey = properties.getRememberMe().getKey();
   }
@@ -98,10 +99,11 @@ public class LdaptiveAuthenticationAutoConfiguration {
             
             *********************************************************************************
             * %s
+            * authenticationSettings = %s
             * properties = %s
             *********************************************************************************""",
         ClassUtils.getUserClass(getClass()).getSimpleName(),
-        properties));
+        authenticationSettings, properties));
   }
 
   /**
@@ -145,7 +147,6 @@ public class LdaptiveAuthenticationAutoConfiguration {
    * @param ldaptiveRememberMeTokenProvider the ldaptive remember-me token provider
    * @param accountControlEvaluator the account control evaluator
    * @param grantedAuthoritiesMapper the groups mapper
-   * @param tokenConverter the token converter
    * @return the ldaptive authentication manager
    */
   @ConditionalOnWebApplication(type = Type.SERVLET)
@@ -157,18 +158,17 @@ public class LdaptiveAuthenticationAutoConfiguration {
       LdaptivePasswordEncoderProvider ldaptivePasswordEncoderProvider,
       LdaptiveRememberMeTokenProvider ldaptiveRememberMeTokenProvider,
       ObjectProvider<AccountControlEvaluator> accountControlEvaluator,
-      ObjectProvider<GrantedAuthoritiesMapper> grantedAuthoritiesMapper,
-      ObjectProvider<Converter<LdaptiveUserDetails, LdaptiveAuthentication>> tokenConverter) {
+      ObjectProvider<GrantedAuthoritiesMapper> grantedAuthoritiesMapper) {
 
     LdaptiveAuthenticationManager manager = new LdaptiveAuthenticationManager(
         getLdaptiveTemplate(connectionConfig, connectionFactoryProvider, ldaptiveTemplateProvider),
         properties,
+        authenticationSettings,
         rememberMeKey);
     manager.setPasswordEncoder(ldaptivePasswordEncoderProvider.get());
     manager.setPasswordProvider(ldaptiveRememberMeTokenProvider);
     accountControlEvaluator.ifAvailable(manager::setAccountControlEvaluator);
     manager.setGrantedAuthoritiesMapper(getGrantedAuthoritiesMapper(grantedAuthoritiesMapper));
-    tokenConverter.ifAvailable(manager::setTokenConverter);
     return manager;
   }
 
@@ -182,7 +182,6 @@ public class LdaptiveAuthenticationAutoConfiguration {
    * @param ldaptiveRememberMeTokenProvider the ldaptive remember-me token provider
    * @param accountControlEvaluator the account control evaluator
    * @param grantedAuthoritiesMapper the groups mapper
-   * @param tokenConverter the token converter
    * @return the reactive ldaptive authentication manager
    */
   @ConditionalOnWebApplication(type = Type.REACTIVE)
@@ -194,8 +193,7 @@ public class LdaptiveAuthenticationAutoConfiguration {
       LdaptivePasswordEncoderProvider ldaptivePasswordEncoderProvider,
       LdaptiveRememberMeTokenProvider ldaptiveRememberMeTokenProvider,
       ObjectProvider<AccountControlEvaluator> accountControlEvaluator,
-      ObjectProvider<GrantedAuthoritiesMapper> grantedAuthoritiesMapper,
-      ObjectProvider<Converter<LdaptiveUserDetails, LdaptiveAuthentication>> tokenConverter) {
+      ObjectProvider<GrantedAuthoritiesMapper> grantedAuthoritiesMapper) {
     return new ReactiveLdaptiveAuthenticationManager(
         ldaptiveAuthenticationManager(
             connectionConfig,
@@ -204,8 +202,7 @@ public class LdaptiveAuthenticationAutoConfiguration {
             ldaptivePasswordEncoderProvider,
             ldaptiveRememberMeTokenProvider,
             accountControlEvaluator,
-            grantedAuthoritiesMapper,
-            tokenConverter));
+            grantedAuthoritiesMapper));
   }
 
   private LdaptiveTemplate getLdaptiveTemplate(
@@ -227,15 +224,15 @@ public class LdaptiveAuthenticationAutoConfiguration {
   private GrantedAuthoritiesMapper getGrantedAuthoritiesMapper(
       ObjectProvider<GrantedAuthoritiesMapper> grantedAuthoritiesMapper) {
     return grantedAuthoritiesMapper.getIfAvailable(() -> new NormalizedGrantedAuthoritiesMapper(
-        properties.getDefaultRoles(),
-        properties.toRoleMappings(),
-        properties.getRolePrefix(),
-        properties.getRoleCaseTransformation(),
-        properties.toRoleStringReplacements()));
+        authenticationSettings.getRolePrefix(),
+        properties.getRoleMapping().getCaseTransformation(),
+        properties.getRoleMapping().getDefaultAuthorities(),
+        properties.getRoleMapping().toAuthorityMappings(),
+        properties.getRoleMapping().toStringReplacements()));
   }
 
   /**
-   * The interface Properties mapper.
+   * The ldaptive properties mapper.
    */
   @Mapper(nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS)
   interface PropertiesMapper {

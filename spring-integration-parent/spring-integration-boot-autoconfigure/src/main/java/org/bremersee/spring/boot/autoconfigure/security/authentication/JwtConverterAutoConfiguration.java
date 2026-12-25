@@ -20,14 +20,13 @@ import static java.util.Objects.isNull;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.bremersee.spring.boot.autoconfigure.security.authentication.AuthenticationProperties.GrantedAuthorityMapping;
 import org.bremersee.spring.boot.autoconfigure.security.authentication.AuthenticationProperties.JwtConverterProperties;
+import org.bremersee.spring.security.core.NormalizedAuthenticationSettings;
 import org.bremersee.spring.security.core.mapping.CaseTransformation;
 import org.bremersee.spring.security.core.mapping.authority.NormalizedGrantedAuthoritiesMapper;
-import org.bremersee.spring.security.core.mapping.group.GroupsMapper;
-import org.bremersee.spring.security.core.mapping.group.NormalizedGroupsMapper;
 import org.bremersee.spring.security.oauth2.server.resource.authentication.JsonPathJwtConverter;
 import org.bremersee.spring.security.oauth2.server.resource.authentication.JsonPathJwtProperties;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -69,14 +68,17 @@ public class JwtConverterAutoConfiguration {
 
   private static final Log log = LogFactory.getLog(JwtConverterAutoConfiguration.class);
 
+  private final NormalizedAuthenticationSettings authenticationSettings;
+
   private final JwtConverterProperties properties;
 
   /**
-   * Instantiates a new Jwt converter autoconfiguration.
+   * Instantiates a new jwt converter autoconfiguration.
    *
    * @param properties the properties
    */
   public JwtConverterAutoConfiguration(AuthenticationProperties properties) {
+    this.authenticationSettings = properties.toNormalizedAuthenticationSettings();
     this.properties = properties.getJwtConverter();
   }
 
@@ -89,59 +91,69 @@ public class JwtConverterAutoConfiguration {
             
             *********************************************************************************
             * %s
+            * authenticationSettings = %s
             * properties = %s
             *********************************************************************************""",
         ClassUtils.getUserClass(getClass()).getSimpleName(),
+        authenticationSettings,
         properties));
   }
 
   /**
    * Creates jwt converter.
    *
-   * @param rolesMapperProvider the mapper of roles
-   * @param groupsMapperProvider the mapper of groups
    * @return the converter
    */
   @ConditionalOnMissingBean({JwtAuthenticationConverter.class})
   @Bean
-  public Converter<Jwt, AbstractAuthenticationToken> jwtConverter(
-      ObjectProvider<GrantedAuthoritiesMapper> rolesMapperProvider,
-      ObjectProvider<GroupsMapper> groupsMapperProvider) {
+  public Converter<Jwt, AbstractAuthenticationToken> jwtConverter() {
 
     log.info("Creating new jwt authentication converter.");
 
-    GrantedAuthoritiesMapper grantedAuthoritiesMapper = rolesMapperProvider
-        .getIfAvailable(() -> new NormalizedGrantedAuthoritiesMapper(
-            properties.getDefaultRoles(),
-            properties.toRoleMappings(),
-            properties.getRolePrefix(),
-            getCaseTransformation(properties.getRoleCaseTransformation()),
-            properties.toRoleStringReplacements()));
+    GrantedAuthoritiesMapper groupsMapper = getMapper(
+        authenticationSettings.getGroupPrefix(),
+        properties.getGroupMapping());
 
-    GroupsMapper groupsMapper = groupsMapperProvider
-        .getIfAvailable(() -> new NormalizedGroupsMapper(
-            properties.getDefaultGroups(),
-            properties.toGroupMappings(),
-            properties.getGroupPrefix(),
-            getCaseTransformation(properties.getGroupCaseTransformation()),
-            properties.toGroupStringReplacements()));
+    GrantedAuthoritiesMapper rolesMapper = getMapper(
+        authenticationSettings.getRolePrefix(),
+        properties.getRoleMapping());
+
+    GrantedAuthoritiesMapper scopesMapper = getMapper(
+        authenticationSettings.getScopePrefix(),
+        properties.getScopeMapping());
 
     JsonPathJwtProperties jsonPathJwtProperties = JsonPathJwtProperties.builder()
         .nameJsonPath(properties.getNameJsonPath())
+        .preferredNameJsonPath(properties.getPreferredNameJsonPath())
         .firstNameJsonPath(properties.getFirstNameJsonPath())
         .lastNameJsonPath(properties.getLastNameJsonPath())
         .emailJsonPath(properties.getEmailJsonPath())
-        .rolesJsonPath(properties.getRolesJsonPath())
-        .rolesValueList(properties.isRolesValueList())
-        .rolesValueSeparator(properties.getRolesValueSeparator())
-        .authoritiesMapper(grantedAuthoritiesMapper)
         .groupsJsonPath(properties.getGroupsJsonPath())
         .groupsValueList(properties.isGroupsValueList())
         .groupsValueSeparator(properties.getGroupsValueSeparator())
         .groupsMapper(groupsMapper)
+        .rolesJsonPath(properties.getRolesJsonPath())
+        .rolesValueList(properties.isRolesValueList())
+        .rolesValueSeparator(properties.getRolesValueSeparator())
+        .rolesMapper(rolesMapper)
+        .scopesJsonPath(properties.getGroupsJsonPath())
+        .scopesValueList(properties.isGroupsValueList())
+        .scopesValueSeparator(properties.getGroupsValueSeparator())
+        .scopesMapper(scopesMapper)
         .build();
 
-    return new JsonPathJwtConverter(jsonPathJwtProperties);
+    return new JsonPathJwtConverter(jsonPathJwtProperties, authenticationSettings);
+  }
+
+  private NormalizedGrantedAuthoritiesMapper getMapper(
+      String prefix,
+      GrantedAuthorityMapping properties) {
+    return new NormalizedGrantedAuthoritiesMapper(
+        prefix,
+        getCaseTransformation(properties.getCaseTransformation()),
+        properties.getDefaultAuthorities(),
+        properties.toAuthorityMappings(),
+        properties.toStringReplacements());
   }
 
   private CaseTransformation getCaseTransformation(
