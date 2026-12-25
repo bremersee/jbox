@@ -1,0 +1,5 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+Acl Model,org.bremersee.acl.model,AccessControlListModifications,1,75,2,2,0,24,2,5,0,5
+Acl Model,org.bremersee.acl.model,AccessControlEntryModifications,0,26,0,0,0,10,0,8,0,8
+Acl Model,org.bremersee.acl.model,AccessControlList,0,6,0,0,0,3,0,3,0,3
+Acl Model,org.bremersee.acl.model,AccessControlEntry,0,14,0,0,0,5,0,5,0,5

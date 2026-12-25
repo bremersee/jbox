@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NormalizedAuthenticationSettings.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Spring Integration Security</a> &gt; <a href="index.source.html" class="el_package">org.bremersee.spring.security.core</a> &gt; <span class="el_source">NormalizedAuthenticationSettings.java</span></div><h1>NormalizedAuthenticationSettings.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2026 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.bremersee.spring.security.core;
+
+import java.io.Serializable;
+import org.immutables.serial.Serial;
+import org.immutables.value.Value;
+
+/**
+ * The normalized authentication settings.
+ *
+ * @author Christian Bremer
+ */
+@Value.Style(
+    visibility = Value.Style.ImplementationVisibility.PACKAGE,
+    overshadowImplementation = true,
+    depluralize = true,
+    jdk9Collections = true,
+    get = {&quot;get*&quot;, &quot;is*&quot;})
+@Value.Immutable
+@Serial.Version(1L)
+public interface NormalizedAuthenticationSettings extends Serializable {
+
+  /**
+   * The constant DEFAULT_ROLE_PREFIX.
+   */
+  String DEFAULT_ROLE_PREFIX = &quot;ROLE_&quot;;
+
+  /**
+   * The constant DEFAULT_GROUP_PREFIX.
+   */
+  String DEFAULT_GROUP_PREFIX = &quot;GROUP:&quot;;
+
+  /**
+   * The constant DEFAULT_SCOPE_PREFIX.
+   */
+  String DEFAULT_SCOPE_PREFIX = &quot;SCOPE_&quot;;
+
+  /**
+   * Gets role prefix.
+   *
+   * @return the role prefix
+   */
+  @Value.Default
+  default String getRolePrefix() {
+<span class="fc" id="L60">    return DEFAULT_ROLE_PREFIX;</span>
+  }
+
+  /**
+   * Gets group prefix.
+   *
+   * @return the group prefix
+   */
+  @Value.Default
+  default String getGroupPrefix() {
+<span class="fc" id="L70">    return DEFAULT_GROUP_PREFIX;</span>
+  }
+
+  /**
+   * Gets scope prefix.
+   *
+   * @return the scope prefix
+   */
+  @Value.Default
+  default String getScopePrefix() {
+<span class="fc" id="L80">    return DEFAULT_SCOPE_PREFIX;</span>
+  }
+
+  /**
+   * Gets new builder.
+   *
+   * @return the builder
+   */
+  static Builder builder() {
+<span class="fc" id="L89">    return new Builder();</span>
+  }
+
+  /**
+   * The builder.
+   */
+<span class="fc" id="L95">  class Builder extends ImmutableNormalizedAuthenticationSettings.Builder {</span>
+
+  }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

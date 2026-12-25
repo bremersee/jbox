@@ -1,0 +1,20 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+Spring Integration Security,org.bremersee.spring.security.core,NormalizedUserDetails.Builder,0,3,0,0,0,2,0,1,0,1
+Spring Integration Security,org.bremersee.spring.security.core,NormalizedAuthentication,359,0,8,0,64,0,42,0,38,0
+Spring Integration Security,org.bremersee.spring.security.core,ReactiveAuthenticationTemplate.EmptyAuthentication,4,4,0,0,2,2,2,1,2,1
+Spring Integration Security,org.bremersee.spring.security.core,NormalizedPrincipal,3,0,0,0,1,0,1,0,1,0
+Spring Integration Security,org.bremersee.spring.security.core,NormalizedUserDetails,0,9,0,0,0,4,0,2,0,2
+Spring Integration Security,org.bremersee.spring.security.core,NormalizedUser,3,44,0,2,1,12,1,7,1,6
+Spring Integration Security,org.bremersee.spring.security.core,NormalizedUsernamePasswordAuthenticationToken,0,28,0,0,0,7,0,5,0,5
+Spring Integration Security,org.bremersee.spring.security.core,ReactiveAuthenticationTemplate,1,94,1,5,0,29,1,13,0,11
+Spring Integration Security,org.bremersee.spring.security.core,NormalizedAuthenticationSettings.Builder,0,3,0,0,0,1,0,1,0,1
+Spring Integration Security,org.bremersee.spring.security.core,AuthenticationTemplate,0,50,0,2,0,16,0,8,0,7
+Spring Integration Security,org.bremersee.spring.security.core,NormalizedAuthenticationSettings,0,10,0,0,0,4,0,4,0,4
+Spring Integration Security,org.bremersee.spring.security.core,NormalizedPrincipalDetails,3,13,0,0,1,6,1,6,1,6
+Spring Integration Security,org.bremersee.spring.security.oauth2.server.resource.authentication,NormalizedJwtAuthenticationToken,3,16,0,0,1,4,1,1,1,1
+Spring Integration Security,org.bremersee.spring.security.oauth2.server.resource.authentication,JsonPathJwtConverter,118,328,9,7,25,67,19,27,11,27
+Spring Integration Security,org.bremersee.spring.security.oauth2.server.resource.authentication,JsonPathJwtProperties,22,22,0,0,9,9,11,10,11,10
+Spring Integration Security,org.bremersee.spring.security.oauth2.server.resource.authentication,JsonPathJwtParser,2,34,1,1,1,9,1,3,0,3
+Spring Integration Security,org.bremersee.spring.security.oauth2.server.resource.authentication,JsonPathJwtProperties.Builder,0,3,0,0,0,1,0,1,0,1
+Spring Integration Security,org.bremersee.spring.security.core.mapping.authority,NormalizedGrantedAuthoritiesMapper,4,162,4,15,1,38,4,12,0,6
+Spring Integration Security,org.bremersee.spring.security.core.mapping,CaseTransformation,0,21,0,0,0,4,0,1,0,1
