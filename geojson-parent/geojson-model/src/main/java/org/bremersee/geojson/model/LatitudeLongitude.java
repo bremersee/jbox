@@ -78,6 +78,17 @@ public class LatitudeLongitude implements LatLonAware, Serializable {
   /**
    * Instantiates a new latitude longitude.
    *
+   * @param latitude the latitude
+   * @param longitude the longitude
+   */
+  public LatitudeLongitude(double latitude, double longitude) {
+    this.latitude = BigDecimal.valueOf(latitude);
+    this.longitude = BigDecimal.valueOf(longitude);
+  }
+
+  /**
+   * Instantiates a new latitude longitude.
+   *
    * @param latLonAware the lat lon aware
    */
   public LatitudeLongitude(LatLonAware latLonAware) {

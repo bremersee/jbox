@@ -297,9 +297,7 @@ public class GeoJsonGeometryFactory extends GeometryFactory {
     if (isNull(coordinate)) {
       return null;
     }
-    return new LatLon(
-        BigDecimal.valueOf(coordinate.getY()),
-        BigDecimal.valueOf(coordinate.getX()));
+    return new LatLon(coordinate.getY(), coordinate.getX());
   }
 
   /**
@@ -325,9 +323,7 @@ public class GeoJsonGeometryFactory extends GeometryFactory {
     if (isNull(coordinate)) {
       return null;
     }
-    return new LatitudeLongitude(
-        BigDecimal.valueOf(coordinate.getY()),
-        BigDecimal.valueOf(coordinate.getX()));
+    return new LatitudeLongitude(coordinate.getY(), coordinate.getX());
   }
 
   /**
