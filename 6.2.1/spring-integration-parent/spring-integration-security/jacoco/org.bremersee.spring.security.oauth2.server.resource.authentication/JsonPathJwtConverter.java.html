@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JsonPathJwtConverter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Spring Integration Security</a> &gt; <a href="index.source.html" class="el_package">org.bremersee.spring.security.oauth2.server.resource.authentication</a> &gt; <span class="el_source">JsonPathJwtConverter.java</span></div><h1>JsonPathJwtConverter.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2020-2026 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.bremersee.spring.security.oauth2.server.resource.authentication;
+
+import static org.springframework.util.ObjectUtils.isEmpty;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.ToString;
+import org.bremersee.spring.security.core.NormalizedAuthenticationSettings;
+import org.bremersee.spring.security.core.NormalizedUser;
+import org.jspecify.annotations.NonNull;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.util.Assert;
+
+/**
+ * The json path jwt converter.
+ *
+ * @author Christian Bremer
+ */
+@Getter(AccessLevel.PROTECTED)
+@ToString(callSuper = true)
+@EqualsAndHashCode
+public class JsonPathJwtConverter implements Converter&lt;Jwt, AbstractAuthenticationToken&gt; {
+
+  private final JsonPathJwtProperties properties;
+
+  private final NormalizedAuthenticationSettings authenticationSettings;
+
+  /**
+   * Instantiates a new json path jwt converter.
+   *
+   * @param properties the properties
+   */
+  public JsonPathJwtConverter(JsonPathJwtProperties properties) {
+<span class="fc" id="L66">    this(properties, null);</span>
+<span class="fc" id="L67">  }</span>
+
+  /**
+   * Instantiates a new json path jwt converter.
+   *
+   * @param properties the properties
+   * @param authenticationSettings the authentication settings
+   */
+  public JsonPathJwtConverter(
+      JsonPathJwtProperties properties,
+      NormalizedAuthenticationSettings authenticationSettings
+<span class="fc" id="L78">  ) {</span>
+
+<span class="fc" id="L80">    Assert.notNull(properties, &quot;Properties must not be null.&quot;);</span>
+<span class="fc" id="L81">    this.properties = properties;</span>
+<span class="fc" id="L82">    this.authenticationSettings = Objects.requireNonNullElseGet(</span>
+        authenticationSettings,
+<span class="fc" id="L84">        () -&gt; NormalizedAuthenticationSettings.builder().build());</span>
+<span class="fc" id="L85">  }</span>
+
+  @NonNull
+  @Override
+  public NormalizedJwtAuthenticationToken convert(@NonNull Jwt source) {
+<span class="fc" id="L90">    JsonPathJwtParser parser = new JsonPathJwtParser(source);</span>
+<span class="fc" id="L91">    return new NormalizedJwtAuthenticationToken(</span>
+        authenticationSettings,
+        source,
+        new NormalizedUser(
+<span class="fc" id="L95">            getUsername(source, parser),</span>
+<span class="fc" id="L96">            getPreferredUsername(source, parser),</span>
+<span class="fc" id="L97">            getFirstName(parser),</span>
+<span class="fc" id="L98">            getLastName(parser),</span>
+<span class="fc" id="L99">            getEmail(parser)),</span>
+<span class="fc" id="L100">        getGrantedAuthorities(parser));</span>
+  }
+
+  /**
+   * Gets granted authorities.
+   *
+   * @param parser the parser
+   * @return the granted authorities
+   */
+  protected Collection&lt;GrantedAuthority&gt; getGrantedAuthorities(JsonPathJwtParser parser) {
+<span class="fc" id="L110">    Set&lt;GrantedAuthority&gt; authorities = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc" id="L111">    authorities.addAll(getGroups(parser));</span>
+<span class="fc" id="L112">    authorities.addAll(getRoles(parser));</span>
+<span class="fc" id="L113">    authorities.addAll(getScopes(parser));</span>
+<span class="fc" id="L114">    return Collections.unmodifiableSet(authorities);</span>
+  }
+
+  /**
+   * Gets groups.
+   *
+   * @param parser the parser
+   * @return the groups
+   */
+  protected Collection&lt;GrantedAuthority&gt; getGroups(JsonPathJwtParser parser) {
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">    Collection&lt;GrantedAuthority&gt; values = properties.isGroupsValueList()</span>
+<span class="fc" id="L125">        ? getGroupsFromList(parser)</span>
+<span class="pc" id="L126">        : getGroupsFromValue(parser);</span>
+<span class="fc" id="L127">    return Collections.unmodifiableCollection(properties.getGroupsMapper().mapAuthorities(values));</span>
+  }
+
+  private Collection&lt;GrantedAuthority&gt; getGroupsFromList(JsonPathJwtParser parser) {
+    //noinspection unchecked
+<span class="fc" id="L132">    return Stream.ofNullable(properties.getGroupsJsonPath())</span>
+<span class="fc" id="L133">        .map(path -&gt; parser.read(path, List.class))</span>
+<span class="fc" id="L134">        .filter(Objects::nonNull)</span>
+<span class="pc" id="L135">        .map(list -&gt; (List&lt;String&gt;) list)</span>
+<span class="fc" id="L136">        .flatMap(Collection::stream)</span>
+<span class="fc" id="L137">        .map(SimpleGrantedAuthority::new)</span>
+<span class="fc" id="L138">        .collect(Collectors.toSet());</span>
+  }
+
+  private Collection&lt;GrantedAuthority&gt; getGroupsFromValue(JsonPathJwtParser parser) {
+<span class="nc" id="L142">    return Stream.ofNullable(properties.getGroupsJsonPath())</span>
+<span class="nc bnc" id="L143" title="All 2 branches missed.">        .filter(path -&gt; !isEmpty(properties.getGroupsValueSeparator()))</span>
+<span class="nc" id="L144">        .map(path -&gt; parser.read(path, String.class))</span>
+<span class="nc" id="L145">        .filter(Objects::nonNull)</span>
+<span class="nc" id="L146">        .map(value -&gt; value.split(Pattern.quote(properties.getGroupsValueSeparator())))</span>
+<span class="nc" id="L147">        .flatMap(Arrays::stream)</span>
+<span class="nc" id="L148">        .map(String::valueOf)</span>
+<span class="nc" id="L149">        .map(SimpleGrantedAuthority::new)</span>
+<span class="nc" id="L150">        .collect(Collectors.toSet());</span>
+  }
+
+  /**
+   * Gets roles.
+   *
+   * @param parser the parser
+   * @return the roles
+   */
+  protected Collection&lt;GrantedAuthority&gt; getRoles(JsonPathJwtParser parser) {
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">    Collection&lt;GrantedAuthority&gt; values = properties.isRolesValueList()</span>
+<span class="nc" id="L161">        ? getRolesFromList(parser)</span>
+<span class="fc" id="L162">        : getRolesFromValue(parser);</span>
+<span class="fc" id="L163">    return Collections.unmodifiableCollection(properties.getRolesMapper().mapAuthorities(values));</span>
+  }
+
+  private Collection&lt;GrantedAuthority&gt; getRolesFromList(JsonPathJwtParser parser) {
+    //noinspection unchecked
+<span class="nc" id="L168">    return Stream.ofNullable(properties.getRolesJsonPath())</span>
+<span class="nc" id="L169">        .map(path -&gt; parser.read(path, List.class))</span>
+<span class="nc" id="L170">        .filter(Objects::nonNull)</span>
+<span class="nc" id="L171">        .map(list -&gt; (List&lt;String&gt;) list)</span>
+<span class="nc" id="L172">        .flatMap(Collection::stream)</span>
+<span class="nc" id="L173">        .map(SimpleGrantedAuthority::new)</span>
+<span class="nc" id="L174">        .collect(Collectors.toSet());</span>
+  }
+
+  private Collection&lt;GrantedAuthority&gt; getRolesFromValue(JsonPathJwtParser parser) {
+<span class="fc" id="L178">    return Stream.ofNullable(properties.getRolesJsonPath())</span>
+<span class="pc bpc" id="L179" title="1 of 2 branches missed.">        .filter(path -&gt; !isEmpty(properties.getRolesValueSeparator()))</span>
+<span class="fc" id="L180">        .map(path -&gt; parser.read(path, String.class))</span>
+<span class="fc" id="L181">        .filter(Objects::nonNull)</span>
+<span class="fc" id="L182">        .map(value -&gt; value.split(Pattern.quote(properties.getRolesValueSeparator())))</span>
+<span class="fc" id="L183">        .flatMap(Arrays::stream)</span>
+<span class="fc" id="L184">        .map(String::valueOf)</span>
+<span class="fc" id="L185">        .map(SimpleGrantedAuthority::new)</span>
+<span class="fc" id="L186">        .collect(Collectors.toSet());</span>
+  }
+
+  /**
+   * Gets scopes.
+   *
+   * @param parser the parser
+   * @return the scopes
+   */
+  protected Collection&lt;GrantedAuthority&gt; getScopes(JsonPathJwtParser parser) {
+<span class="pc bpc" id="L196" title="1 of 2 branches missed.">    Collection&lt;GrantedAuthority&gt; values = properties.isScopesValueList()</span>
+<span class="nc" id="L197">        ? getScopesFromList(parser)</span>
+<span class="fc" id="L198">        : getScopesFromValue(parser);</span>
+<span class="fc" id="L199">    return Collections.unmodifiableCollection(properties.getScopesMapper().mapAuthorities(values));</span>
+  }
+
+  private Collection&lt;GrantedAuthority&gt; getScopesFromList(JsonPathJwtParser parser) {
+    //noinspection unchecked
+<span class="nc" id="L204">    return Stream.ofNullable(properties.getScopesJsonPath())</span>
+<span class="nc" id="L205">        .map(path -&gt; parser.read(path, List.class))</span>
+<span class="nc" id="L206">        .filter(Objects::nonNull)</span>
+<span class="nc" id="L207">        .map(list -&gt; (List&lt;String&gt;) list)</span>
+<span class="nc" id="L208">        .flatMap(Collection::stream)</span>
+<span class="nc" id="L209">        .map(SimpleGrantedAuthority::new)</span>
+<span class="nc" id="L210">        .collect(Collectors.toSet());</span>
+  }
+
+  private Collection&lt;GrantedAuthority&gt; getScopesFromValue(JsonPathJwtParser parser) {
+<span class="fc" id="L214">    return Stream.ofNullable(properties.getScopesJsonPath())</span>
+<span class="pc bpc" id="L215" title="1 of 2 branches missed.">        .filter(path -&gt; !isEmpty(properties.getScopesValueSeparator()))</span>
+<span class="fc" id="L216">        .map(path -&gt; parser.read(path, String.class))</span>
+<span class="fc" id="L217">        .filter(Objects::nonNull)</span>
+<span class="fc" id="L218">        .map(value -&gt; value.split(Pattern.quote(properties.getScopesValueSeparator())))</span>
+<span class="fc" id="L219">        .flatMap(Arrays::stream)</span>
+<span class="fc" id="L220">        .map(String::valueOf)</span>
+<span class="fc" id="L221">        .map(SimpleGrantedAuthority::new)</span>
+<span class="fc" id="L222">        .collect(Collectors.toSet());</span>
+  }
+
+  /**
+   * Gets username.
+   *
+   * @param source the source
+   * @param parser the parser
+   * @return the username
+   */
+  protected String getUsername(Jwt source, JsonPathJwtParser parser) {
+<span class="fc" id="L233">    return Optional.ofNullable(properties.getNameJsonPath())</span>
+<span class="pc bpc" id="L234" title="1 of 2 branches missed.">        .filter(jsonPath -&gt; !jsonPath.isBlank())</span>
+<span class="fc" id="L235">        .map(jsonPath -&gt; parser.read(jsonPath, String.class))</span>
+<span class="fc" id="L236">        .orElseGet(source::getSubject);</span>
+  }
+
+  /**
+   * Gets preferred username.
+   *
+   * @param source the source
+   * @param parser the parser
+   * @return the preferred username
+   */
+  protected String getPreferredUsername(Jwt source, JsonPathJwtParser parser) {
+<span class="fc" id="L247">    return Optional.ofNullable(properties.getPreferredNameJsonPath())</span>
+<span class="pc bpc" id="L248" title="1 of 2 branches missed.">        .filter(jsonPath -&gt; !jsonPath.isBlank())</span>
+<span class="fc" id="L249">        .map(jsonPath -&gt; parser.read(jsonPath, String.class))</span>
+<span class="fc" id="L250">        .orElseGet(source::getSubject);</span>
+  }
+
+  /**
+   * Gets first name.
+   *
+   * @param parser the parser
+   * @return the first name
+   */
+  protected String getFirstName(JsonPathJwtParser parser) {
+<span class="fc" id="L260">    return parser.read(properties.getFirstNameJsonPath(), String.class);</span>
+  }
+
+  /**
+   * Gets last name.
+   *
+   * @param parser the parser
+   * @return the last name
+   */
+  protected String getLastName(JsonPathJwtParser parser) {
+<span class="fc" id="L270">    return parser.read(properties.getLastNameJsonPath(), String.class);</span>
+  }
+
+  /**
+   * Gets email.
+   *
+   * @param parser the parser
+   * @return the email
+   */
+  protected String getEmail(JsonPathJwtParser parser) {
+<span class="fc" id="L280">    return parser.read(properties.getEmailJsonPath(), String.class);</span>
+  }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

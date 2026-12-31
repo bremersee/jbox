@@ -1,0 +1,8 @@
+org.bremersee.acl
+org.bremersee.acl.annotation
+org.bremersee.acl.mapper
+org.bremersee.acl.mapper.jackson
+org.bremersee.acl.model
+org.bremersee.acl.spring.boot.autoconfigure
+org.bremersee.acl.spring.data.mongodb
+org.bremersee.acl.spring.data.mongodb.convert

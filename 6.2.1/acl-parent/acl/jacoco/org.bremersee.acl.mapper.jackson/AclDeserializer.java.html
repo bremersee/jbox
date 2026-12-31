@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AclDeserializer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Acl</a> &gt; <a href="index.source.html" class="el_package">org.bremersee.acl.mapper.jackson</a> &gt; <span class="el_source">AclDeserializer.java</span></div><h1>AclDeserializer.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2026 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.bremersee.acl.mapper.jackson;
+
+import java.util.Objects;
+import org.bremersee.acl.Acl;
+import org.bremersee.acl.mapper.AclMapper;
+import org.bremersee.acl.mapper.DefaultAclMapper;
+import org.bremersee.acl.model.AccessControlList;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.deser.std.StdDeserializer;
+
+/**
+ * The acl deserializer.
+ *
+ * @author Christian Bremer
+ */
+public class AclDeserializer extends StdDeserializer&lt;Acl&gt; {
+
+  private final AclMapper&lt;Acl&gt; aclMapper;
+
+  /**
+   * Instantiates a new acl deserializer.
+   */
+  public AclDeserializer() {
+<span class="fc" id="L42">    this(null);</span>
+<span class="fc" id="L43">  }</span>
+
+  /**
+   * Instantiates a new acl deserializer.
+   *
+   * @param aclMapper the acl mapper
+   */
+  public AclDeserializer(AclMapper&lt;Acl&gt; aclMapper) {
+<span class="fc" id="L51">    super(Acl.class);</span>
+<span class="fc" id="L52">    this.aclMapper = Objects.requireNonNullElseGet(aclMapper, DefaultAclMapper::new);</span>
+<span class="fc" id="L53">  }</span>
+
+  @Override
+  public Acl deserialize(JsonParser p, DeserializationContext ctxt) throws JacksonException {
+<span class="fc" id="L57">    AccessControlList accessControlList = p.readValueAs(AccessControlList.class);</span>
+<span class="fc" id="L58">    return aclMapper.map(accessControlList);</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JwtConverterAutoConfiguration.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Spring Integration Boot Autoconfiguration</a> &gt; <a href="index.source.html" class="el_package">org.bremersee.spring.boot.autoconfigure.security.authentication</a> &gt; <span class="el_source">JwtConverterAutoConfiguration.java</span></div><h1>JwtConverterAutoConfiguration.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2024-2026 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.bremersee.spring.boot.autoconfigure.security.authentication;
+
+import static java.util.Objects.isNull;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.bremersee.spring.boot.autoconfigure.security.authentication.AuthenticationProperties.GrantedAuthorityMapping;
+import org.bremersee.spring.boot.autoconfigure.security.authentication.AuthenticationProperties.JwtConverterProperties;
+import org.bremersee.spring.security.core.NormalizedAuthenticationSettings;
+import org.bremersee.spring.security.core.mapping.CaseTransformation;
+import org.bremersee.spring.security.core.mapping.authority.NormalizedGrantedAuthoritiesMapper;
+import org.bremersee.spring.security.oauth2.server.resource.authentication.JsonPathJwtConverter;
+import org.bremersee.spring.security.oauth2.server.resource.authentication.JsonPathJwtProperties;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.security.autoconfigure.web.reactive.ReactiveWebSecurityAutoConfiguration;
+import org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.event.EventListener;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.util.ClassUtils;
+
+/**
+ * The jwt converter autoconfiguration.
+ *
+ * @author Christian Bremer
+ */
+@ConditionalOnClass(name = {
+    &quot;org.bremersee.spring.security.oauth2.server.resource.authentication.JsonPathJwtConverter&quot;,
+    &quot;org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter&quot;,
+    &quot;org.springframework.boot.security.autoconfigure.web.reactive.ReactiveWebSecurityAutoConfiguration&quot;,
+    &quot;org.springframework.boot.security.autoconfigure.web.servlet.ServletWebSecurityAutoConfiguration&quot;
+})
+@AutoConfiguration(
+    before = {
+        ServletWebSecurityAutoConfiguration.class,
+        ReactiveWebSecurityAutoConfiguration.class
+    })
+@ConditionalOnProperty(
+    prefix = &quot;spring.security.oauth2.resourceserver.jwt&quot;,
+    name = &quot;jwk-set-uri&quot;)
+@EnableConfigurationProperties(AuthenticationProperties.class)
+public class JwtConverterAutoConfiguration {
+
+<span class="fc" id="L69">  private static final Log log = LogFactory.getLog(JwtConverterAutoConfiguration.class);</span>
+
+  private final NormalizedAuthenticationSettings authenticationSettings;
+
+  private final JwtConverterProperties properties;
+
+  /**
+   * Instantiates a new jwt converter autoconfiguration.
+   *
+   * @param properties the properties
+   */
+<span class="fc" id="L80">  public JwtConverterAutoConfiguration(AuthenticationProperties properties) {</span>
+<span class="fc" id="L81">    this.authenticationSettings = properties.toNormalizedAuthenticationSettings();</span>
+<span class="fc" id="L82">    this.properties = properties.getJwtConverter();</span>
+<span class="fc" id="L83">  }</span>
+
+  /**
+   * Init.
+   */
+  @EventListener(ApplicationReadyEvent.class)
+  public void init() {
+<span class="fc" id="L90">    log.info(String.format(&quot;&quot;&quot;</span>
+            
+            *********************************************************************************
+            * %s
+            * authenticationSettings = %s
+            * properties = %s
+            *********************************************************************************&quot;&quot;&quot;,
+<span class="fc" id="L97">        ClassUtils.getUserClass(getClass()).getSimpleName(),</span>
+        authenticationSettings,
+        properties));
+<span class="fc" id="L100">  }</span>
+
+  /**
+   * Creates jwt converter.
+   *
+   * @return the converter
+   */
+  @ConditionalOnMissingBean({JwtAuthenticationConverter.class})
+  @Bean
+  public Converter&lt;Jwt, AbstractAuthenticationToken&gt; jwtConverter() {
+
+<span class="fc" id="L111">    log.info(&quot;Creating new jwt authentication converter.&quot;);</span>
+
+<span class="fc" id="L113">    GrantedAuthoritiesMapper groupsMapper = getMapper(</span>
+<span class="fc" id="L114">        authenticationSettings.getGroupPrefix(),</span>
+<span class="fc" id="L115">        properties.getGroupMapping());</span>
+
+<span class="fc" id="L117">    GrantedAuthoritiesMapper rolesMapper = getMapper(</span>
+<span class="fc" id="L118">        authenticationSettings.getRolePrefix(),</span>
+<span class="fc" id="L119">        properties.getRoleMapping());</span>
+
+<span class="fc" id="L121">    GrantedAuthoritiesMapper scopesMapper = getMapper(</span>
+<span class="fc" id="L122">        authenticationSettings.getScopePrefix(),</span>
+<span class="fc" id="L123">        properties.getScopeMapping());</span>
+
+<span class="fc" id="L125">    JsonPathJwtProperties jsonPathJwtProperties = JsonPathJwtProperties.builder()</span>
+<span class="fc" id="L126">        .nameJsonPath(properties.getNameJsonPath())</span>
+<span class="fc" id="L127">        .preferredNameJsonPath(properties.getPreferredNameJsonPath())</span>
+<span class="fc" id="L128">        .firstNameJsonPath(properties.getFirstNameJsonPath())</span>
+<span class="fc" id="L129">        .lastNameJsonPath(properties.getLastNameJsonPath())</span>
+<span class="fc" id="L130">        .emailJsonPath(properties.getEmailJsonPath())</span>
+<span class="fc" id="L131">        .groupsJsonPath(properties.getGroupsJsonPath())</span>
+<span class="fc" id="L132">        .groupsValueList(properties.isGroupsValueList())</span>
+<span class="fc" id="L133">        .groupsValueSeparator(properties.getGroupsValueSeparator())</span>
+<span class="fc" id="L134">        .groupsMapper(groupsMapper)</span>
+<span class="fc" id="L135">        .rolesJsonPath(properties.getRolesJsonPath())</span>
+<span class="fc" id="L136">        .rolesValueList(properties.isRolesValueList())</span>
+<span class="fc" id="L137">        .rolesValueSeparator(properties.getRolesValueSeparator())</span>
+<span class="fc" id="L138">        .rolesMapper(rolesMapper)</span>
+<span class="fc" id="L139">        .scopesJsonPath(properties.getGroupsJsonPath())</span>
+<span class="fc" id="L140">        .scopesValueList(properties.isGroupsValueList())</span>
+<span class="fc" id="L141">        .scopesValueSeparator(properties.getGroupsValueSeparator())</span>
+<span class="fc" id="L142">        .scopesMapper(scopesMapper)</span>
+<span class="fc" id="L143">        .build();</span>
+
+<span class="fc" id="L145">    return new JsonPathJwtConverter(jsonPathJwtProperties, authenticationSettings);</span>
+  }
+
+  private NormalizedGrantedAuthoritiesMapper getMapper(
+      String prefix,
+      GrantedAuthorityMapping properties) {
+<span class="fc" id="L151">    return new NormalizedGrantedAuthoritiesMapper(</span>
+        prefix,
+<span class="fc" id="L153">        getCaseTransformation(properties.getCaseTransformation()),</span>
+<span class="fc" id="L154">        properties.getDefaultAuthorities(),</span>
+<span class="fc" id="L155">        properties.toAuthorityMappings(),</span>
+<span class="fc" id="L156">        properties.toStringReplacements());</span>
+  }
+
+  private CaseTransformation getCaseTransformation(
+      AuthenticationProperties.CaseTransformation source) {
+<span class="pc bpc" id="L161" title="1 of 2 branches missed.">    return isNull(source) ? CaseTransformation.NONE : CaseTransformation.valueOf(source.name());</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
