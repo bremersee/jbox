@@ -650,9 +650,9 @@ public class AuthenticationProperties {
   @Data
   public static class ActuatorProperties {
 
-    private List<String> readRoles = new ArrayList<>();
+    private List<String> readAuthorities = new ArrayList<>();
 
-    private List<String> writeRoles = new ArrayList<>();
+    private List<String> writeAuthorities = new ArrayList<>();
 
     /**
      * Instantiates actuator properties.
@@ -662,27 +662,27 @@ public class AuthenticationProperties {
     }
 
     /**
-     * Gets read roles.
+     * Gets read authorities.
      *
-     * @return the read roles
+     * @return the read authorities
      */
-    public List<String> getReadRoles() {
-      if (isEmpty(readRoles)) {
+    public List<String> getReadAuthorities() {
+      if (isEmpty(readAuthorities)) {
         return List.of("ROLE_ADMIN", "ROLE_ACTUATOR", "ROLE_ACTUATOR_ADMIN");
       }
-      return readRoles;
+      return readAuthorities;
     }
 
     /**
-     * Gets write roles.
+     * Gets write authorities.
      *
-     * @return the write roles
+     * @return the write authorities
      */
-    public List<String> getWriteRoles() {
-      if (isEmpty(writeRoles)) {
+    public List<String> getWriteAuthorities() {
+      if (isEmpty(writeAuthorities)) {
         return List.of("ROLE_ADMIN", "ROLE_ACTUATOR_ADMIN");
       }
-      return writeRoles;
+      return writeAuthorities;
     }
   }
 

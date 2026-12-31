@@ -76,11 +76,13 @@ public interface LatLonAware {
    * @return the builder
    */
   static Builder builder() {
-    return new BuilderImpl();
+    return new LatLonAwareBuilderImpl();
   }
 
   /**
    * The builder interface.
+   *
+   * @author Christian Bremer
    */
   interface Builder {
 
@@ -130,61 +132,6 @@ public interface LatLonAware {
      * @return the lat lon aware
      */
     LatLonAware build();
-  }
-
-  /**
-   * The builder implementation.
-   */
-  class BuilderImpl implements Builder {
-
-    private BigDecimal latitude;
-
-    private BigDecimal longitude;
-
-    /**
-     * Instantiates a new builder.
-     */
-    BuilderImpl() {
-      super();
-    }
-
-    @Override
-    public Builder from(LatLonAware latLonAware) {
-      if (latLonAware != null) {
-        latitude = latLonAware.getLatitude();
-        longitude = latLonAware.getLongitude();
-      }
-      return this;
-    }
-
-    @Override
-    public Builder latitude(BigDecimal latitude) {
-      this.latitude = latitude;
-      return this;
-    }
-
-    @Override
-    public Builder latitude(double latitude) {
-      this.latitude = BigDecimal.valueOf(latitude);
-      return this;
-    }
-
-    @Override
-    public Builder longitude(BigDecimal longitude) {
-      this.longitude = longitude;
-      return this;
-    }
-
-    @Override
-    public Builder longitude(double longitude) {
-      this.longitude = BigDecimal.valueOf(longitude);
-      return this;
-    }
-
-    @Override
-    public LatLonAware build() {
-      return new LatLon(latitude, longitude);
-    }
   }
 
 }

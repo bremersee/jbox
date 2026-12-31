@@ -38,9 +38,7 @@ class LatLonTest {
    */
   @Test
   void getLatitudeLongitude(SoftAssertions softly) {
-    LatLon model = new LatLon(
-        new BigDecimal("1.2345"),
-        new BigDecimal("5.6789"));
+    LatLon model = new LatLon(1.2345, 5.6789);
     softly.assertThat(model.getLatitude())
         .isEqualTo(new BigDecimal("1.2345"));
     softly.assertThat(model.getLongitude())

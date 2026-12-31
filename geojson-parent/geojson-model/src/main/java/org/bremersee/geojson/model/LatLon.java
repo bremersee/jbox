@@ -74,6 +74,17 @@ public class LatLon implements LatLonAware, Serializable {
   /**
    * Instantiates a new lat lon.
    *
+   * @param lat the lat
+   * @param lon the lon
+   */
+  public LatLon(double lat, double lon) {
+    this.lat = BigDecimal.valueOf(lat);
+    this.lon = BigDecimal.valueOf(lon);
+  }
+
+  /**
+   * Instantiates a new lat lon.
+   *
    * @param latLonAware the lat lon aware
    */
   public LatLon(LatLonAware latLonAware) {
