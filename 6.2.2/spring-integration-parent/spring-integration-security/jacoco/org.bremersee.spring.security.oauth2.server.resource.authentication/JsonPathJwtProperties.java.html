@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JsonPathJwtProperties.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Spring Integration Security</a> &gt; <a href="index.source.html" class="el_package">org.bremersee.spring.security.oauth2.server.resource.authentication</a> &gt; <span class="el_source">JsonPathJwtProperties.java</span></div><h1>JsonPathJwtProperties.java</h1><pre class="source lang-java linenums">package org.bremersee.spring.security.oauth2.server.resource.authentication;
+
+import org.immutables.value.Value;
+import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
+
+/**
+ * The json path jwt properties.
+ *
+ * @author Christian Bremer
+ */
+@Value.Style(
+    visibility = Value.Style.ImplementationVisibility.PACKAGE,
+    overshadowImplementation = true,
+    depluralize = true,
+    jdk9Collections = true,
+    get = {&quot;get*&quot;, &quot;is*&quot;},
+    withUnaryOperator = &quot;with*&quot;)
+@Value.Immutable
+public interface JsonPathJwtProperties {
+
+  /**
+   * The json path to the username.
+   *
+   * @return the name json path
+   */
+  @Value.Default
+  default String getNameJsonPath() {
+<span class="nc" id="L28">    return &quot;$.sub&quot;;</span>
+  }
+
+  /**
+   * The json path to the preferred username.
+   *
+   * @return the preferred name json path
+   */
+  @Value.Default
+  default String getPreferredNameJsonPath() {
+<span class="fc" id="L38">    return &quot;$.preferred_username&quot;;</span>
+  }
+
+  /**
+   * The json path to the first name.
+   *
+   * @return the first name json path
+   */
+  @Value.Default
+  default String getFirstNameJsonPath() {
+<span class="nc" id="L48">    return &quot;$.given_name&quot;;</span>
+  }
+
+  /**
+   * The json path to the last name.
+   *
+   * @return the last name json path
+   */
+  @Value.Default
+  default String getLastNameJsonPath() {
+<span class="nc" id="L58">    return &quot;$.family_name&quot;;</span>
+  }
+
+  /**
+   * The json path to the email.
+   *
+   * @return the email json path
+   */
+  @Value.Default
+  default String getEmailJsonPath() {
+<span class="nc" id="L68">    return &quot;$.email&quot;;</span>
+  }
+
+  /**
+   * The json path to the groups.
+   *
+   * @return the groups json path
+   */
+  @Value.Default
+  default String getGroupsJsonPath() {
+<span class="fc" id="L78">    return &quot;$.memberships&quot;;</span>
+  }
+
+  /**
+   * Specifies whether the groups are represented as a json array or as a list separated by
+   * {@link #getGroupsValueSeparator()}.
+   *
+   * @return the boolean
+   */
+  @Value.Default
+  default boolean isGroupsValueList() {
+<span class="fc" id="L89">    return true;</span>
+  }
+
+  /**
+   * The groups separator to use if {@link #isGroupsValueList()} is set to {@code false}.
+   *
+   * @return the groups value separator
+   */
+  @Value.Default
+  default String getGroupsValueSeparator() {
+<span class="fc" id="L99">    return &quot; &quot;;</span>
+  }
+
+  /**
+   * The mapper of groups.
+   *
+   * @return the groups mapper
+   */
+  @Value.Default
+  default GrantedAuthoritiesMapper getGroupsMapper() {
+<span class="fc" id="L109">    return col -&gt; col;</span>
+  }
+
+  /**
+   * The json path to the roles.
+   *
+   * @return the roles json path
+   */
+  @Value.Default
+  default String getRolesJsonPath() {
+<span class="nc" id="L119">    return &quot;$.realm_access.roles&quot;;</span>
+  }
+
+  /**
+   * Specifies whether the roles are represented as a json array or as a list separated by
+   * {@link #getRolesValueSeparator()}.
+   *
+   * @return the boolean
+   */
+  @Value.Default
+  default boolean isRolesValueList() {
+<span class="nc" id="L130">    return true;</span>
+  }
+
+  /**
+   * The roles separator to use if {@link #isRolesValueList()} is set to {@code false}.
+   *
+   * @return the roles value separator
+   */
+  @Value.Default
+  default String getRolesValueSeparator() {
+<span class="nc" id="L140">    return &quot; &quot;;</span>
+  }
+
+  /**
+   * The mapper of roles.
+   *
+   * @return the roles mapper
+   */
+  @Value.Default
+  default GrantedAuthoritiesMapper getRolesMapper() {
+<span class="nc" id="L150">    return col -&gt; col;</span>
+  }
+
+  /**
+   * The json path to the scopes.
+   *
+   * @return the scopes json path
+   */
+  @Value.Default
+  default String getScopesJsonPath() {
+<span class="fc" id="L160">    return &quot;$.scope&quot;;</span>
+  }
+
+  /**
+   * Specifies whether the scopes are represented as a json array or as a list separated by
+   * {@link #getScopesValueSeparator()}.
+   *
+   * @return the boolean
+   */
+  @Value.Default
+  default boolean isScopesValueList() {
+<span class="fc" id="L171">    return false;</span>
+  }
+
+  /**
+   * The scopes separator to use if {@link #isScopesValueList()} is set to {@code false}.
+   *
+   * @return the scopes value separator
+   */
+  @Value.Default
+  default String getScopesValueSeparator() {
+<span class="fc" id="L181">    return &quot; &quot;;</span>
+  }
+
+  /**
+   * The mapper of scopes.
+   *
+   * @return the scopes mapper
+   */
+  @Value.Default
+  default GrantedAuthoritiesMapper getScopesMapper() {
+<span class="nc" id="L191">    return col -&gt; col;</span>
+  }
+
+  /**
+   * Gets a new builder.
+   *
+   * @return the builder
+   */
+  static Builder builder() {
+<span class="fc" id="L200">    return new Builder();</span>
+  }
+
+  /**
+   * The builder.
+   */
+<span class="fc" id="L206">  class Builder extends ImmutableJsonPathJwtProperties.Builder {</span>
+
+  }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>

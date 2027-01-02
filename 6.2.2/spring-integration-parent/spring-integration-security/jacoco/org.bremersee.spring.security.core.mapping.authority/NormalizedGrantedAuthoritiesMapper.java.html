@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang=""><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NormalizedGrantedAuthoritiesMapper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Spring Integration Security</a> &gt; <a href="index.source.html" class="el_package">org.bremersee.spring.security.core.mapping.authority</a> &gt; <span class="el_source">NormalizedGrantedAuthoritiesMapper.java</span></div><h1>NormalizedGrantedAuthoritiesMapper.java</h1><pre class="source lang-java linenums">/*
+ * Copyright 2024-2027 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the &quot;License&quot;);
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an &quot;AS IS&quot; BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package org.bremersee.spring.security.core.mapping.authority;
+
+import static java.util.Objects.isNull;
+import static java.util.Objects.requireNonNullElse;
+import static org.springframework.util.ObjectUtils.isEmpty;
+
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.bremersee.spring.security.core.mapping.CaseTransformation;
+import org.jspecify.annotations.NonNull;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
+import org.springframework.util.Assert;
+
+/**
+ * The normalized mapper of granted authorities.
+ *
+ * &lt;p&gt;The order of normalization is:
+ * &lt;ol&gt;
+ *   &lt;li&gt;Adding default authorities&lt;/li&gt;
+ *   &lt;li&gt;Replacing exact matches (case-insensitive)&lt;/li&gt;
+ *   &lt;li&gt;Replacing regex matches (case-insensitive)&lt;/li&gt;
+ *   &lt;li&gt;Doing case transformation&lt;/li&gt;
+ *   &lt;li&gt;Adding prefix&lt;/li&gt;
+ * &lt;/ol&gt;
+ *
+ * @author Christian Bremer
+ */
+public class NormalizedGrantedAuthoritiesMapper implements GrantedAuthoritiesMapper {
+
+<span class="fc" id="L57">  private static final Log LOGGER = LogFactory.getLog(NormalizedGrantedAuthoritiesMapper.class);</span>
+
+  private final String authorityPrefix;
+
+  private final Set&lt;String&gt; defaultAuthorities;
+
+  private final Map&lt;String, String&gt; exactReplacements;
+
+  private final Map&lt;String, String&gt; regexReplacements;
+
+  private final CaseTransformation caseTransformation;
+
+  /**
+   * Instantiates a new normalized granted authorities mapper.
+   *
+   * @param authorityPrefix the authority prefix
+   * @param caseTransformation the authority case transformation
+   * @param defaultAuthorities the default authorities
+   * @param exactReplacements the authority mapping
+   * @param regexReplacements the authority string replacements
+   */
+  public NormalizedGrantedAuthoritiesMapper(
+      String authorityPrefix,
+      CaseTransformation caseTransformation,
+      List&lt;String&gt; defaultAuthorities,
+      Map&lt;String, String&gt; exactReplacements,
+<span class="fc" id="L83">      Map&lt;String, String&gt; regexReplacements) {</span>
+
+<span class="fc" id="L85">    this.authorityPrefix = requireNonNullElse(authorityPrefix, &quot;&quot;);</span>
+<span class="pc bpc" id="L86" title="1 of 2 branches missed.">    this.defaultAuthorities = isNull(defaultAuthorities)</span>
+<span class="nc" id="L87">        ? Set.of()</span>
+<span class="fc" id="L88">        : new LinkedHashSet&lt;&gt;(defaultAuthorities);</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">    this.exactReplacements = isNull(exactReplacements)</span>
+<span class="fc" id="L90">        ? Map.of()</span>
+<span class="fc" id="L91">        : exactReplacements;</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">    this.regexReplacements = isNull(regexReplacements)</span>
+<span class="fc" id="L93">        ? Map.of()</span>
+<span class="fc" id="L94">        : regexReplacements;</span>
+<span class="fc" id="L95">    this.caseTransformation = requireNonNullElse(caseTransformation, CaseTransformation.NONE);</span>
+<span class="fc" id="L96">  }</span>
+
+  @Override
+  public @NonNull Collection&lt;GrantedAuthority&gt; mapAuthorities(
+      @NonNull Collection&lt;? extends GrantedAuthority&gt; authorities) {
+
+<span class="fc" id="L102">    Stream&lt;String&gt; givenTargets = Stream.ofNullable(authorities)</span>
+<span class="fc" id="L103">        .flatMap(Collection::stream)</span>
+<span class="fc" id="L104">        .map(GrantedAuthority::getAuthority);</span>
+<span class="fc" id="L105">    return Stream.concat(defaultAuthorities.stream(), givenTargets)</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        .filter(authority -&gt; !isEmpty(authority))</span>
+<span class="fc" id="L107">        .map(this::normalize)</span>
+<span class="fc" id="L108">        .collect(Collectors.toSet());</span>
+  }
+
+  private GrantedAuthority normalize(String source) {
+<span class="fc" id="L112">    Assert.hasText(source, &quot;Source must be present.&quot;);</span>
+<span class="fc" id="L113">    String value = Stream.ofNullable(exactReplacements)</span>
+<span class="fc" id="L114">        .flatMap(m -&gt; m.entrySet().stream())</span>
+<span class="fc" id="L115">        .filter(e -&gt; source.equalsIgnoreCase(e.getKey()))</span>
+<span class="fc" id="L116">        .findFirst()</span>
+<span class="fc" id="L117">        .map(Entry::getValue)</span>
+<span class="fc" id="L118">        .orElse(source);</span>
+<span class="fc bfc" id="L119" title="All 2 branches covered.">    for (Entry&lt;String, String&gt; replacement : regexReplacements.entrySet()) {</span>
+<span class="fc" id="L120">      value = Pattern</span>
+<span class="fc" id="L121">          .compile(replacement.getKey(), Pattern.CASE_INSENSITIVE)</span>
+<span class="fc" id="L122">          .matcher(value)</span>
+<span class="fc" id="L123">          .replaceAll(replacement.getValue());</span>
+<span class="fc" id="L124">    }</span>
+<span class="pc bpc" id="L125" title="1 of 3 branches missed.">    value = switch (caseTransformation) {</span>
+<span class="fc" id="L126">      case TO_LOWER_CASE -&gt; value.toLowerCase();</span>
+<span class="fc" id="L127">      case TO_UPPER_CASE -&gt; value.toUpperCase();</span>
+<span class="pc" id="L128">      case NONE -&gt; value;</span>
+    };
+<span class="pc bpc" id="L130" title="1 of 4 branches missed.">    if (!isEmpty(authorityPrefix) &amp;&amp; !value.startsWith(authorityPrefix)) {</span>
+<span class="fc bfc" id="L131" title="All 2 branches covered.">      if (value.toLowerCase().startsWith(authorityPrefix.toLowerCase())) {</span>
+<span class="fc" id="L132">        value = value.substring(authorityPrefix.length());</span>
+      }
+<span class="fc" id="L134">      value = authorityPrefix + value;</span>
+    }
+<span class="pc bpc" id="L136" title="1 of 2 branches missed.">    if (LOGGER.isDebugEnabled()) {</span>
+<span class="nc" id="L137">      LOGGER.debug(String.format(&quot;Normalized authority '%s' to '%s'&quot;, source, value));</span>
+    }
+<span class="fc" id="L139">    return new SimpleGrantedAuthority(value);</span>
+  }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
