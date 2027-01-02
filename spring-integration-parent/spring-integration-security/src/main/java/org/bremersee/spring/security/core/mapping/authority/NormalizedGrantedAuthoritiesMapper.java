@@ -1,5 +1,5 @@
 /*
- * Copyright 2024-2026 the original author or authors.
+ * Copyright 2024-2027 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,8 +26,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.bremersee.spring.security.core.mapping.CaseTransformation;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.GrantedAuthority;
@@ -38,49 +41,58 @@ import org.springframework.util.Assert;
 /**
  * The normalized mapper of granted authorities.
  *
+ * <p>The order of normalization is:
+ * <ol>
+ *   <li>Adding default authorities</li>
+ *   <li>Replacing exact matches (case-insensitive)</li>
+ *   <li>Replacing regex matches (case-insensitive)</li>
+ *   <li>Doing case transformation</li>
+ *   <li>Adding prefix</li>
+ * </ol>
+ *
  * @author Christian Bremer
  */
 public class NormalizedGrantedAuthoritiesMapper implements GrantedAuthoritiesMapper {
+
+  private static final Log LOGGER = LogFactory.getLog(NormalizedGrantedAuthoritiesMapper.class);
 
   private final String authorityPrefix;
 
   private final Set<String> defaultAuthorities;
 
-  private final CaseTransformation authorityCaseTransformation;
+  private final Map<String, String> exactReplacements;
 
-  private final Map<String, String> authorityMapping;
+  private final Map<String, String> regexReplacements;
 
-  private final Map<String, String> authorityStringReplacements;
+  private final CaseTransformation caseTransformation;
 
   /**
    * Instantiates a new normalized granted authorities mapper.
    *
    * @param authorityPrefix the authority prefix
-   * @param authorityCaseTransformation the authority case transformation
+   * @param caseTransformation the authority case transformation
    * @param defaultAuthorities the default authorities
-   * @param authorityMapping the authority mapping
-   * @param authorityStringReplacements the authority string replacements
+   * @param exactReplacements the authority mapping
+   * @param regexReplacements the authority string replacements
    */
   public NormalizedGrantedAuthoritiesMapper(
       String authorityPrefix,
-      CaseTransformation authorityCaseTransformation,
+      CaseTransformation caseTransformation,
       List<String> defaultAuthorities,
-      Map<String, String> authorityMapping,
-      Map<String, String> authorityStringReplacements) {
+      Map<String, String> exactReplacements,
+      Map<String, String> regexReplacements) {
 
     this.authorityPrefix = requireNonNullElse(authorityPrefix, "");
     this.defaultAuthorities = isNull(defaultAuthorities)
         ? Set.of()
         : new LinkedHashSet<>(defaultAuthorities);
-    this.authorityCaseTransformation = requireNonNullElse(
-        authorityCaseTransformation,
-        CaseTransformation.NONE);
-    this.authorityMapping = isNull(authorityMapping)
+    this.exactReplacements = isNull(exactReplacements)
         ? Map.of()
-        : authorityMapping;
-    this.authorityStringReplacements = isNull(authorityStringReplacements)
+        : exactReplacements;
+    this.regexReplacements = isNull(regexReplacements)
         ? Map.of()
-        : authorityStringReplacements;
+        : regexReplacements;
+    this.caseTransformation = requireNonNullElse(caseTransformation, CaseTransformation.NONE);
   }
 
   @Override
@@ -98,16 +110,19 @@ public class NormalizedGrantedAuthoritiesMapper implements GrantedAuthoritiesMap
 
   private GrantedAuthority normalize(String source) {
     Assert.hasText(source, "Source must be present.");
-    String value = Stream.ofNullable(authorityMapping)
+    String value = Stream.ofNullable(exactReplacements)
         .flatMap(m -> m.entrySet().stream())
         .filter(e -> source.equalsIgnoreCase(e.getKey()))
         .findFirst()
         .map(Entry::getValue)
         .orElse(source);
-    for (Entry<String, String> replacement : authorityStringReplacements.entrySet()) {
-      value = value.replaceAll(replacement.getKey(), replacement.getValue());
+    for (Entry<String, String> replacement : regexReplacements.entrySet()) {
+      value = Pattern
+          .compile(replacement.getKey(), Pattern.CASE_INSENSITIVE)
+          .matcher(value)
+          .replaceAll(replacement.getValue());
     }
-    value = switch (authorityCaseTransformation) {
+    value = switch (caseTransformation) {
       case TO_LOWER_CASE -> value.toLowerCase();
       case TO_UPPER_CASE -> value.toUpperCase();
       case NONE -> value;
@@ -117,6 +132,9 @@ public class NormalizedGrantedAuthoritiesMapper implements GrantedAuthoritiesMap
         value = value.substring(authorityPrefix.length());
       }
       value = authorityPrefix + value;
+    }
+    if (LOGGER.isDebugEnabled()) {
+      LOGGER.debug(String.format("Normalized authority '%s' to '%s'", source, value));
     }
     return new SimpleGrantedAuthority(value);
   }

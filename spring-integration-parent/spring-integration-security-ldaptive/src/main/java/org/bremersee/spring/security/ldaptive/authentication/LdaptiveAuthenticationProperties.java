@@ -16,6 +16,7 @@
 
 package org.bremersee.spring.security.ldaptive.authentication;
 
+import static java.util.Objects.nonNull;
 import static org.springframework.util.ObjectUtils.isEmpty;
 
 import java.io.Serial;
@@ -25,6 +26,7 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.Data;
@@ -255,22 +257,22 @@ public class LdaptiveAuthenticationProperties implements Serializable {
     /**
      * The default authorities.
      */
-    private List<String> defaultAuthorities = new ArrayList<>();
+    private List<String> defaults = new ArrayList<>();
 
     /**
-     * The authority mappings.
+     * The exact replacements (case-insensitive.
      */
-    private List<SimpleMapping> authorityMapping = new ArrayList<>();
+    private List<SimpleMapping> exactReplacements = new ArrayList<>();
+
+    /**
+     * The regex replacements (case-insensitive).
+     */
+    private List<StringReplacement> regexReplacements;
 
     /**
      * The authority case transformation.
      */
     private CaseTransformation caseTransformation = CaseTransformation.NONE;
-
-    /**
-     * The string replacements for authorities.
-     */
-    private List<StringReplacement> authorityStringReplacements;
 
     /**
      * Instantiates a new granted authority mapping.
@@ -284,9 +286,11 @@ public class LdaptiveAuthenticationProperties implements Serializable {
      *
      * @return the map
      */
-    public Map<String, String> toAuthorityMappings() {
-      return Stream.ofNullable(getAuthorityMapping())
+    public Map<String, String> toExactReplacements() {
+      return Stream.ofNullable(getExactReplacements())
           .flatMap(Collection::stream)
+          .filter(Objects::nonNull)
+          .filter(e -> !isEmpty(e.getSource()) && !isEmpty(e.getTarget()))
           .collect(Collectors.toMap(
               SimpleMapping::getSource,
               SimpleMapping::getTarget,
@@ -299,9 +303,11 @@ public class LdaptiveAuthenticationProperties implements Serializable {
      *
      * @return the map
      */
-    public Map<String, String> toStringReplacements() {
-      return Stream.ofNullable(getAuthorityStringReplacements())
+    public Map<String, String> toRegexReplacements() {
+      return Stream.ofNullable(getRegexReplacements())
           .flatMap(Collection::stream)
+          .filter(Objects::nonNull)
+          .filter(e -> !isEmpty(e.getRegex()) && nonNull(e.getReplacement()))
           .collect(Collectors.toMap(
               StringReplacement::getRegex,
               StringReplacement::getReplacement,
