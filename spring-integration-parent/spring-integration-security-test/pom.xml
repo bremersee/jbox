@@ -6,12 +6,12 @@
   <parent>
     <groupId>org.bremersee</groupId>
     <artifactId>spring-integration-parent</artifactId>
-    <version>6.2.1</version>
+    <version>6.2.2</version>
   </parent>
 
   <artifactId>spring-integration-security-test</artifactId>
 
-  <name>Spring Integration Security</name>
+  <name>Spring Integration Security Test</name>
 
   <developers>
     <developer>
