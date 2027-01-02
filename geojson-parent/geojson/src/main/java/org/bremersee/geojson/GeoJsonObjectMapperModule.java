@@ -59,7 +59,7 @@ public class GeoJsonObjectMapperModule extends SimpleModule {
   @Serial
   private static final long serialVersionUID = 1L;
 
-  private static final String VERSION = "6.2.2";
+  private static final String VERSION = "6.2.3-SNAPSHOT";
 
   /**
    * The constant TYPE_ID.
